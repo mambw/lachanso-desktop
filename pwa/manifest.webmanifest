@@ -1,0 +1,11 @@
+{
+  "name": "Lá Chắn Số — An Toàn Cho Điện Thoại",
+  "short_name": "Lá Chắn Số",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#2563eb",
+  "icons": [
+    { "src": "../icons/icon128.png", "sizes": "128x128", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="none">
+  <!-- Viền ngoài ánh xanh lam sáng nổi khối -->
+  <path d="M64 5 L113 21.5 C114 62 98.5 96.5 64 122 C29.5 96.5 14 62 15 21.5 Z"
+        fill="#38BDF8" stroke="#1E3A8A" stroke-width="2.5" stroke-linejoin="round"/>
+
+  <!-- Thân khiên xanh dương rực rỡ -->
+  <path d="M64 11 L107 25.5 C107.8 61.5 94 92 64 115 C34 92 20.2 61.5 21 25.5 Z"
+        fill="#2563EB"/>
+
+  <!-- Mảng nửa phải xanh đậm tạo chiều sâu 3D -->
+  <path d="M64 11 L107 25.5 C107.8 61.5 94 92 64 115 Z"
+        fill="#1D4ED8"/>
+
+  <!-- Ánh sáng vát chéo nửa trái -->
+  <path d="M64 11 L64 115 C34 92 20.2 61.5 21 25.5 Z"
+        fill="#60A5FA" fill-opacity="0.38"/>
+
+  <!-- Lõi khiên viền mạch số bên trong -->
+  <path d="M64 18.5 L99.5 30.5 C100 60 88.5 85.5 64 106 C39.5 85.5 28 60 28.5 30.5 Z"
+        fill="#1E40AF" stroke="#BAE6FD" stroke-width="2" stroke-linejoin="round"/>
+
+  <!-- Dải sáng nhẹ phần đỉnh khiên -->
+  <path d="M64 18.5 L99.5 30.5 C95 43 80 48 64 48 C48 48 33 43 28.5 30.5 Z"
+        fill="#38BDF8" fill-opacity="0.28"/>
+
+  <!-- Đường mạch bảo vệ số hai bên -->
+  <path d="M36 44 H45 L50 38 M92 44 H83 L78 38 M64 25 V33"
+        stroke="#E0F2FE" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="35" cy="44" r="2.6" fill="#BAE6FD"/>
+  <circle cx="93" cy="44" r="2.6" fill="#BAE6FD"/>
+  <circle cx="64" cy="24" r="2.6" fill="#BAE6FD"/>
+
+  <!-- Dấu tích bảo vệ trung tâm sắc nét -->
+  <path d="M43 65 L57.5 79.5 L87 49"
+        stroke="#0F172A" stroke-opacity="0.28" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M43 63 L57.5 77.5 L87 47"
+        stroke="#FFFFFF" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

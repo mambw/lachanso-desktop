@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lá Chắn Số</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body class="app-popup">
+    <header class="popup-header">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand__badge" id="brand-icon"></span>
+          <span>Lá Chắn Số</span>
+        </div>
+        <span class="live-pill" id="mode-pill"><span class="live-dot"></span>AI 2 tầng Sẵn sàng</span>
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="Chức năng chính">
+      <button id="tabbtn-current" class="tab-btn" role="tab" aria-selected="true" aria-controls="tab-current" tabindex="0" data-tab="current">
+        <span class="tab-ico" data-ico="globe"></span>Trang này
+      </button>
+      <button id="tabbtn-check" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-check" tabindex="-1" data-tab="check">
+        <span class="tab-ico" data-ico="search"></span>Kiểm tra
+      </button>
+      <button id="tabbtn-challenge" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-challenge" tabindex="-1" data-tab="challenge">
+        <span class="tab-ico" data-ico="trophy"></span>Thử thách
+      </button>
+      <button id="tabbtn-settings" class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-settings" tabindex="-1" data-tab="settings">
+        <span class="tab-ico" data-ico="sliders"></span>Nhật ký
+      </button>
+    </nav>
+
+    <main class="popup-body">
+      <!-- Tab 1: Trang hiện tại -->
+      <section id="tab-current" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-current">
+        <div class="tier-grid" aria-label="Kiến trúc AI cục bộ">
+          <div class="tier-chip"><strong>1A · Luật+NB</strong><span>&lt; 1 ms</span></div>
+          <div class="tier-chip"><strong>1B · BGE-M3</strong><span>2,32 MB</span></div>
+          <div class="tier-chip"><strong>2 · Tiny LLM</strong><span>WASM MV3</span></div>
+        </div>
+        <label class="check-row" style="margin:0 0 8px;">
+          <input id="quick-enable-1b" type="checkbox" />
+          <span>Tự chạy AI Ngữ nghĩa 1B trên web thường (Chat luôn bật)</span>
+        </label>
+
+        <div id="current-status" class="status-box" data-level="safe">
+          <div class="status-box__head">
+            <span class="status-box__head-left" id="current-head">Đang kiểm tra trang...</span>
+            <span class="score-pill" id="current-score">0/100</span>
+          </div>
+          <div class="score-meter" aria-hidden="true">
+            <div class="score-meter__fill" id="current-meter-fill" style="width:4%"></div>
+          </div>
+          <div class="muted host-line" id="current-host"></div>
+          <ul class="signal-list" id="current-signals"></ul>
+        </div>
+
+        <div class="btn-stack-actions">
+          <button id="btn-current-local-llm" class="btn btn--primary btn--full" type="button">Phân tích sâu AI Cục bộ</button>
+          <button id="btn-current-screenshot" class="btn btn--full" type="button">Chụp &amp; Quét màn hình (OCR)</button>
+          <div class="btn-grid-3">
+            <button id="btn-current-gemini" class="btn" type="button">Gemini</button>
+            <button id="btn-current-speak" class="btn" type="button">Đọc to</button>
+            <button id="btn-whitelist" class="btn" type="button">Tin cậy</button>
+          </div>
+        </div>
+        <div id="current-gemini-out" class="status-box card--spaced" data-level="safe" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- Tab 2: Kiểm tra văn bản, Link, Ảnh chụp, QR, SĐT -->
+      <section id="tab-check" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-check" hidden>
+        <div class="card">
+          <span class="overline">Kiểm tra nhanh nội dung</span>
+          <label class="field-label" for="paste-input">Dán tin nhắn Zalo/SMS, link lạ hoặc Ctrl+V ảnh</label>
+          <textarea id="paste-input" class="textarea" placeholder="Dán chữ, link hoặc nhấn Ctrl+V để dán ảnh chụp đoạn chat / lệnh bắt giả / mã QR..."></textarea>
+
+          <label class="field-label" for="image-file">Chọn ảnh chụp màn hình hoặc mã QR</label>
+          <div class="dropzone">
+            <span class="dropzone__icon" id="popup-upload-ico"></span>
+            <div class="dropzone__text">
+              <span class="dropzone__name" id="popup-file-name">Tải ảnh lên hoặc dán trực tiếp</span>
+              <span class="muted">Giải mã QR trước khi mở · Tự che SĐT/CCCD</span>
+            </div>
+            <input id="image-file" class="dropzone__input" type="file" accept="image/*" />
+          </div>
+
+          <img id="image-preview" class="img-preview" alt="Ảnh xem trước" hidden />
+          <div id="qr-result" class="muted helper-note" hidden></div>
+          <div class="btn-row">
+            <button id="btn-check-local" class="btn btn--primary btn--grow" type="button">Kiểm tra ngay</button>
+            <button id="btn-check-local-llm" class="btn" type="button">Tiny LLM</button>
+            <button id="btn-check-gemini" class="btn" type="button">Gemini AI</button>
+          </div>
+        </div>
+        <div id="check-result" class="status-box" data-level="safe" aria-live="polite" hidden></div>
+      </section>
+
+      <!-- Tab 3: Thử thách 60s -->
+      <section id="tab-challenge" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-challenge" hidden></section>
+
+      <!-- Tab 4: Nhật ký & Cài đặt -->
+      <section id="tab-settings" class="tab-panel" role="tabpanel" aria-labelledby="tabbtn-settings" hidden>
+        <div class="card">
+          <span class="overline">AI Ngoại tuyến (Không cần Server)</span>
+          <h2 class="card__title">AI Ngữ nghĩa &amp; Tiny Local LLM</h2>
+          <p id="sem-ai-status" class="muted helper-note">AI Ngữ nghĩa BGE-M3 (~2.3 MB): Đang khởi tạo...</p>
+          <label class="check-row">
+            <input id="cfg-enable-1b" type="checkbox" />
+            <span>Tự chạy AI Ngữ nghĩa 1B trên trang web thường (Chat luôn bật)</span>
+          </label>
+          <label class="field-label" for="cfg-llm-preset">Mô hình Tiny LLM chạy trong trình duyệt</label>
+          <select id="cfg-llm-preset" class="input">
+            <option value="gemma-3-270m">Gemma-3-270M-IT (Q4_K_M · ~253 MB · Máy yếu)</option>
+            <option value="qwen2.5-0.5b">Qwen2.5-0.5B-Instruct (Q4_K_M · ~491 MB · Tiếng Việt rõ)</option>
+            <option value="builtin">Chrome / Edge Built-in AI (nếu trình duyệt hỗ trợ)</option>
+            <option value="custom">URL file .gguf tùy chọn (HTTPS)</option>
+          </select>
+          <input id="cfg-llm-custom" class="input input--spaced" type="url" placeholder="https://huggingface.co/.../model-q4_k_m.gguf" hidden />
+          <label class="check-row">
+            <input id="cfg-llm-autoverify" type="checkbox" />
+            <span>Tự kiểm tra sâu bằng Tiny LLM khi thấy trang nghi ngờ</span>
+          </label>
+          <label class="check-row">
+            <input id="cfg-auto-screenshot" type="checkbox" checked />
+            <span>Tự chụp &amp; đọc OCR màn hình trên Zalo / Messenger (cục bộ 100%)</span>
+          </label>
+          <p class="muted helper-note" style="margin-top:-2px;">Ảnh chụp chỉ xử lý trên RAM cục bộ, 0 byte gửi ra ngoài.</p>
+          <div id="llm-progress-wrap" class="score-meter" hidden aria-hidden="true">
+            <div class="score-meter__fill score-meter__fill--primary" id="llm-progress-fill" style="width:0%"></div>
+          </div>
+          <p id="llm-status" class="muted helper-note" aria-live="polite">Tiny LLM: Chưa tải (chỉ tải 1 lần khi bạn bấm nút).</p>
+          <div class="btn-row">
+            <button id="btn-llm-load" class="btn btn--primary btn--grow" type="button">Tải &amp; Bật Tiny LLM</button>
+            <button id="btn-llm-unload" class="btn" type="button">Giải phóng RAM</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <span class="overline">Thiết lập bảo vệ</span>
+          <h2 class="card__title">Gemini AI &amp; Người thân xác minh</h2>
+          <label class="field-label" for="cfg-apikey">Google Gemini API Key (lưu riêng trên máy)</label>
+          <input id="cfg-apikey" class="input" type="password" placeholder="AIza..." />
+          <label class="field-label" for="cfg-model">Model Gemini</label>
+          <input id="cfg-model" class="input" type="text" value="gemini-4-hydrogen" />
+          <label class="field-label" for="cfg-contact-name">Tên người thân / GVCN xác minh</label>
+          <input id="cfg-contact-name" class="input" type="text" placeholder="Mẹ / Thầy chủ nhiệm" />
+          <label class="field-label" for="cfg-contact-phone">Số điện thoại xác minh</label>
+          <input id="cfg-contact-phone" class="input" type="tel" placeholder="09xx..." />
+          <div class="btn-row">
+            <button id="btn-save-cfg" class="btn btn--primary" type="button">Lưu cài đặt</button>
+            <span id="cfg-saved-msg" class="muted" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="panel-head">
+            <div>
+              <span class="overline overline--tight">Lịch sử ẩn danh</span>
+              <h2 class="card__title card__title--compact">Nhật ký cảnh báo</h2>
+            </div>
+            <button id="btn-export-logs" class="btn btn--compact" type="button">Xuất JSON</button>
+          </div>
+          <div id="logs-list" class="muted">Chưa có cảnh báo nào.</div>
+        </div>
+      </section>
+    </main>
+
+    <script src="nb_model.js"></script>
+    <script src="semantic_ai.js"></script>
+    <script src="detector.js"></script>
+    <script src="ui_shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

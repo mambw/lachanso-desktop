@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Lá Chắn Số — Cảnh Báo Lừa Đảo & Cá Độ",
+  "version": "1.0.0",
+  "description": "Phát hiện link giả mạo, bẫy bắt cóc online, cá độ và lôi kéo vi phạm pháp luật bằng luật hành vi + AI cục bộ + Gemini.",
+  "permissions": ["activeTab", "tabs", "storage", "offscreen", "webNavigation", "scripting"],
+  "host_permissions": [
+    "<all_urls>",
+    "https://generativelanguage.googleapis.com/*",
+    "https://huggingface.co/*",
+    "https://*.hf.co/*",
+    "https://*.zalo.me/*",
+    "https://*.messenger.com/*",
+    "https://*.facebook.com/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/semantic_model.bin",
+        "src/semantic_vocab.json",
+        "src/vendor/wllama/*",
+        "src/vendor/tesseract/*"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "action": {
+    "default_popup": "src/popup.html",
+    "default_title": "Lá Chắn Số — Kiểm tra an toàn"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/nb_model.js", "src/semantic_ai.js", "src/detector.js", "src/content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
