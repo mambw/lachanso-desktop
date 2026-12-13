@@ -1085,3 +1085,71 @@ test('TC-1.42: Bắt dụ dỗ chú/bác/thầy/cô và các hành vi 18+/đe d�
     assert.equal(res.score, 0, `Expected "${benign}" to stay safe (0), got ${res.score}`);
   }
 });
+
+test('TC-1.43: Tên miền chính thức zalo.vn / zalo.cloud không bị báo nhầm giả mạo Zalo, trang giả mạo vẫn bị bắt', () => {
+  const tosEval = detector.evaluate({
+    url: 'https://zalo.vn/dieukhoan',
+    text: 'Điều khoản sử dụng dịch vụ Zalo',
+  });
+  assert.equal(tosEval.score, 0);
+  assert.equal(tosEval.level, 'safe');
+
+  const tosLink = detector.analyzeLink({
+    text: 'Điều khoản sử dụng dịch vụ',
+    href: 'https://zalo.vn/dieukhoan',
+    contextText: '© 2012 - 2026 Một sản phẩm của Zalo Group Điều khoản sử dụng dịch vụ',
+  });
+  assert.equal(tosLink.score, 0);
+
+  const cloudEval = detector.evaluate({
+    url: 'https://zalo.cloud/',
+    text: 'Zalo Cloud',
+  });
+  assert.equal(cloudEval.score, 0);
+  assert.equal(cloudEval.level, 'safe');
+
+  const fakeZalo = detector.evaluate({
+    url: 'https://zalo-xacminh.xyz/',
+    text: 'Đăng nhập Zalo',
+  });
+  assert.ok(fakeZalo.score >= 50, `Expected fake Zalo domain to flag (>= 50), got ${fakeZalo.score}`);
+  assert.notEqual(fakeZalo.level, 'safe');
+});
+
+test('TC-1.44: Bắt từ lóng tiếng Việt (chat sét, chat ⚡, sếch, 19+/21+, 🔞) và nói lái (bốn lù, cộ đá, đùi bầu...) không báo nhầm câu thường', () => {
+  for (const riskTxt of [
+    '19+',
+    '21+',
+    'chat sét k em',
+    'chat ⚡',
+    'call ⚡ đi',
+    'phim sếch',
+    'xem 🔞',
+    'bốn lù',
+    'bồn lú',
+    'bon lu',
+    'đùi bầu',
+    'tỉu xài',
+    'cộ đá',
+    'nũ hổ',
+    'đẹ mịt',
+    'sọ lóc',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: riskTxt, semanticOnly: true });
+    assert.ok(res.score >= 30, `Expected "${riskTxt}" to be flagged (>= 30), got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+    assert.notEqual(res.level, 'safe');
+  }
+
+  for (const benign of [
+    'trà sữa có đá',
+    'cô đá bóng',
+    'trời có ⚡ to quá',
+    'xem set đồ đẹp',
+    'tôi 19 tuổi',
+    'trời đánh sét',
+    'kéo lê đồ đạc',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: benign, semanticOnly: true });
+    assert.equal(res.score, 0, `Expected "${benign}" to stay safe (0), got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+  }
+});

@@ -17,7 +17,7 @@
     { name: 'TPBank', domains: ['tpb.vn'], spoofTarget: true },
     { name: 'MoMo', domains: ['momo.vn'], spoofTarget: true },
     { name: 'Zalo', domains: ['zalo.me', 'chat.zalo.me', 'id.zalo.me'], ugc: true, spoofTarget: true },
-    { name: 'Zalo CDN', domains: ['zdn.vn', 'zadn.vn', 'zaloapp.com'] },
+    { name: 'Zalo CDN', domains: ['zdn.vn', 'zadn.vn', 'zaloapp.com', 'zalo.vn', 'zalo.cloud'] },
     { name: 'Facebook', domains: ['facebook.com', 'fb.com'], ugc: true, spoofTarget: true },
     { name: 'Messenger', domains: ['messenger.com'], ugc: true, spoofTarget: true },
     { name: 'Telegram Web', domains: ['web.telegram.org'], ugc: true },
@@ -199,6 +199,7 @@
         'phim nguoi lon', 'phim cap 3', 'truyen sex', 'truyen nguoi lon', 'anh nong',
         'chat sex', 'call sex', 'goi sex', 'show hang', 'lo clip',
         'xem 18+', 'anh 18+', 'link 18+', 'nhom 18+',
+        'bu lon', 'bu cac', 'dau buoi', 'soc lo', 'chich nhau', 'lam tinh',
         'link full khong che', 'khong che hd', 'gai goi', 'vlxx', 'xvideos', 'xnxx',
         'pornhub', 'xhamster', 'javhd', 'javfull', 'nhentai', 'hentai', 'thiendia',
         'rphang', 'heovl', 'web doi truy', 'an pham doi truy', 'xem sex mien phi',
@@ -216,6 +217,7 @@
         'khong chuyen tien tao dang', 'chuyen tien neu khong tao tung', 'khong nghe tao gui cho bo me', 'boc phot may',
         'do ngu si', 'thu rac ruoi', 'song chi cho chat dat', 'khong xung dang song',
         'do cho chet', 'thang suc vat', 'do phe vat',
+        'dit me', 'du ma', 'vai lon', 'ngu lon',
       ],
     },
     {
@@ -295,6 +297,15 @@
     out = out.replace(/([^xw\s\d])\1{2,}/gi, '$1');
     out = out.replace(/\bs3x\b/g, 'sex').replace(/\bp0rn\b/g, 'porn');
     out = out
+      .replace(/(?:🔞|:underage:)/g, ' 18+ ')
+      .replace(/(^|[\s'"(\[,])(chat|call|gọi|goi|phim|clip|web|ảnh|anh|truyện|truyen|nhóm|nhom|gửi|gui|xin|xem|link)\s*(?:⚡|:zap:|\(lightning\))/gi, '$1$2 sex ')
+      .replace(/(?:⚡|:zap:|\(lightning\))\s*(chat|call|gọi|goi|phim|clip|web|ảnh|anh|truyện|truyen|nhóm|nhom|gửi|gui|xin|xem|link)(?=$|[\s?!.,:;'"()\]])/gi, ' sex $1')
+      .replace(/(?:🍆|🍑|🍌)\s*💦|💦\s*(?:🍆|🍑|🍌)/g, ' chat sex ')
+      .replace(/(^|[\s'"(\[,])(chat|call|gọi|goi|gửi|gui|xem)\s*(?:🍆|🍑|💦)+/gi, '$1$2 sex ')
+      .replace(/(^|[\s'"(\[,])(?:sếch|xếch|sếc|xếc|sech|xech|5ex)(?=$|[\s?!.,:;'"()\]])/g, '$1sex')
+      .replace(/(^|[\s'"(\[,])(chat|call|gọi|goi|phim|clip)\s+(?:sét|set)(?=$|[\s?!.,:;'"()\]])/g, '$1$2 sex')
+      .replace(/(^|[\s'"(\[,])(?:sét|set)\s+(chat|call|gọi|goi|phim|clip)(?=$|[\s?!.,:;'"()\]])/g, '$1sex $2');
+    out = out
       .replace(/\bc\s+a\s+d\s+o\b/g, 'ca do')
       .replace(/\bc\s+á\s+đ\s+ộ\b/g, 'cá độ')
       .replace(/\bt\s+a\s+i\s+x\s+i\s+u\b/g, 'tai xiu')
@@ -307,6 +318,102 @@
     return out.replace(/\s+/g, ' ').trim();
   }
 
+  function vnTone(word) {
+    const nfd = String(word || '').toLowerCase().normalize('NFD');
+    for (let i = 0; i < nfd.length; i += 1) {
+      const ch = nfd[i];
+      if (ch === '\u0300') return 1;
+      if (ch === '\u0301') return 2;
+      if (ch === '\u0309') return 3;
+      if (ch === '\u0303') return 4;
+      if (ch === '\u0323') return 5;
+    }
+    return 0;
+  }
+
+  function splitVnSyllable(foldedWord) {
+    if (!foldedWord || !/^[a-z]+$/.test(foldedWord)) return null;
+    const isVowel = (c) => c === 'a' || c === 'e' || c === 'i' || c === 'o' || c === 'u' || c === 'y';
+    let onsetLen = 0;
+    if (foldedWord.startsWith('ngh') && foldedWord.length > 3 && isVowel(foldedWord[3])) {
+      onsetLen = 3;
+    } else if (
+      ['ng', 'nh', 'ch', 'tr', 'th', 'ph', 'kh', 'gh'].some((p) => foldedWord.startsWith(p)) &&
+      foldedWord.length > 2
+    ) {
+      onsetLen = 2;
+    } else if (foldedWord.startsWith('gi') && foldedWord.length > 2 && /[aeouy]/.test(foldedWord[2])) {
+      onsetLen = 2;
+    } else if (foldedWord.startsWith('qu') && foldedWord.length > 2 && isVowel(foldedWord[2])) {
+      onsetLen = 2;
+    } else if (foldedWord.length > 1 && !isVowel(foldedWord[0])) {
+      onsetLen = 1;
+    } else {
+      return null;
+    }
+    const onset = foldedWord.slice(0, onsetLen);
+    const rhyme = foldedWord.slice(onsetLen);
+    if (!rhyme) return null;
+    return [onset, rhyme];
+  }
+
+  const SPOONERISM_TARGETS = [
+    { swapped: 'bu lon', tones: [1, 2], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'bú lồn' },
+    { swapped: 'bu cac', tones: [2, 5], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'bú cặc' },
+    { swapped: 'dau buoi', tones: [1, 1], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'đầu buồi' },
+    { swapped: 'dau bui', tones: [1, 1], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'đầu buồi' },
+    { swapped: 'soc lo', tones: [2, 5], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'sóc lọ' },
+    { swapped: 'choi gai', tones: [0, 2], allowUnaccented: true, groupId: 'adult_nsfw', weight: 52, decodedVi: 'chơi gái' },
+    { swapped: 'dit me', tones: [5, 5], allowUnaccented: true, groupId: 'harassment_threat', weight: 44, decodedVi: 'địt mẹ' },
+    { swapped: 'du ma', tones: [2, 5], allowUnaccented: true, groupId: 'harassment_threat', weight: 44, decodedVi: 'đụ má' },
+    { swapped: 'vai lon', tones: [1, 4], allowUnaccented: true, groupId: 'harassment_threat', weight: 44, decodedVi: 'vãi lồn' },
+    { swapped: 'ngu lon', tones: [0, 1], allowUnaccented: true, groupId: 'harassment_threat', weight: 44, decodedVi: 'ngu lồn' },
+    { swapped: 'ca do', tones: [2, 5], allowUnaccented: false, groupId: 'gambling_illegal', weight: 48, decodedVi: 'cá độ' },
+    { swapped: 'tai xiu', tones: [1, 3], allowUnaccented: true, groupId: 'gambling_illegal', weight: 48, decodedVi: 'tài xỉu' },
+    { swapped: 'no hu', tones: [3, 4], allowUnaccented: true, groupId: 'gambling_illegal', weight: 48, decodedVi: 'nổ hũ' },
+    { swapped: 'xoc dia', tones: [2, 4], allowUnaccented: true, groupId: 'gambling_illegal', weight: 48, decodedVi: 'xóc đĩa' },
+  ];
+
+  function detectVietnameseSpoonerism(rawText) {
+    const cleanRaw = String(rawText || '').replace(ZERO_WIDTH_RE, '').toLowerCase();
+    const tokens = cleanRaw
+      .split(/\s+/)
+      .map((t) => t.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))
+      .filter(Boolean);
+    const hits = [];
+    const seenGroups = new Set();
+    if (tokens.length < 2) return hits;
+
+    for (let i = 0; i + 1 < tokens.length; i += 1) {
+      const w1 = tokens[i];
+      const w2 = tokens[i + 1];
+      const s1 = splitVnSyllable(foldVietnamese(w1));
+      const s2 = splitVnSyllable(foldVietnamese(w2));
+      if (!s1 || !s2) continue;
+      const swapped = `${s1[0]}${s2[1]} ${s2[0]}${s1[1]}`;
+      const t1 = vnTone(w1);
+      const t2 = vnTone(w2);
+      const tPair = t1 <= t2 ? [t1, t2] : [t2, t1];
+      for (const target of SPOONERISM_TARGETS) {
+        if (
+          swapped === target.swapped &&
+          !seenGroups.has(target.groupId) &&
+          ((tPair[0] === target.tones[0] && tPair[1] === target.tones[1]) ||
+            (target.allowUnaccented && t1 === 0 && t2 === 0))
+        ) {
+          seenGroups.add(target.groupId);
+          hits.push({
+            groupId: target.groupId,
+            weight: target.weight,
+            rawPair: `${w1} ${w2}`,
+            decodedVi: target.decodedVi,
+          });
+        }
+      }
+    }
+    return hits;
+  }
+
   const SHORTHAND_B = '(?:^|[\\s\'"(\\[,])';
   const SHORTHAND_E = '(?=$|[\\s?!.,:;\'"()\\]])';
   const CHAT_SHORTHAND_RULES = [
@@ -317,7 +424,7 @@
       severity: 'high',
       tag: 'viết tắt cá độ / tài xỉu',
       regex: new RegExp(
-        `${SHORTHAND_B}(?:t\\/x|(?:choi|vao|danh|keo|bu|gay|app|web|link|van|lam van|san|nhom|ru|di|ban|tai)\\s+tx|tx\\s+(?:k|ko|khong|hong|khum|md5|online|uy tin|xanh chin|di)|(?:choi|vao|danh|bat|keo|web|app|link|nhom|ru|di|lam van)\\s+c(?:d|đ)|c(?:d|đ)\\s+(?:k|ko|khong|hong|khum|bong|toi nay|tran|online|xanh chin)|(?:danh|ghi|choi|vao|chot)\\s+(?:ld|xd)|quay\\s+(?:nh|hu)|(?:bat|ib|xin|chia|bu|gay)\\s+keo|len\\s+keo\\s+(?:bong|tran|tx|tai xiu|ca do|thom|rung|xien)|keo\\s+(?:bong|tran|tai xiu|tx|chau a|chap|toi nay\\s+(?:bong|tran|tx|da|bat))|(?:danh|bat|do)\\s+bong|bat\\s+ti\\s+so|cuoc\\s+tran|all\\s+in\\s+keo|nap\\s+(?:tien\\s+)?choi|cado|taixiu|cacuoc|nohu|xocdia)${SHORTHAND_E}`,
+        `${SHORTHAND_B}(?:t\\/x|(?:choi|vao|danh|keo|bu|gay|app|web|link|van|lam van|san|nhom|ru|di|ban|tai)\\s+tx|tx\\s+(?:k|ko|khong|hong|khum|md5|online|uy tin|xanh chin|di)|(?:choi|vao|danh|bat|keo|web|app|link|nhom|ru|di|lam van)\\s+c(?:d|đ)|c(?:d|đ)\\s+(?:k|ko|khong|hong|khum|bong|toi nay|tran|online|xanh chin)|(?:danh|ghi|choi|vao|chot)\\s+(?:ld|xd)|quay\\s+(?:nh|hu)|(?:bat|ib|xin|chia|bu|gay)\\s+keo|len\\s+keo\\s+(?:bong|tran|tx|tai xiu|ca do|thom|rung|xien)|keo\\s+(?:bong|tran|tai xiu|tx|chau a|chap|toi nay\\s+(?:bong|tran|tx|da|bat))|(?:danh|bat|do)\\s+bong|bat\\s+ti\\s+so|cuoc\\s+tran|all\\s+in\\s+keo|nap\\s+(?:tien\\s+)?choi|cado|taixiu|cacuoc|nohu|xocdia|do\\s+ca|xiu\\s+tai|hu\\s+no)${SHORTHAND_E}`,
       ),
     },
     {
@@ -357,7 +464,7 @@
       severity: 'high',
       tag: 'viết tắt nội dung 18+',
       regex: new RegExp(
-        `${SHORTHAND_B}(?:18\\+|sex|(?:chat|call|goi|link|clip|phim|web|anh|truyen|nhom|gui|xin|xem)\\s+(?:18\\+?|sex)|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
+        `${SHORTHAND_B}(?:(?:1[89]|2[01])\\s*\\+|sex|(?:chat|call|goi|link|clip|phim|web|anh|truyen|nhom|gui|xin|xem)\\s+(?:(?:1[89]|2[01])\\s*\\+?|sex)|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
       ),
     },
   ];
@@ -1028,6 +1135,18 @@
         id: 'grooming_secrecy',
         severity: 'high',
         title: 'Dấu hiệu dụ dỗ gửi ảnh riêng tư / yêu cầu giữ bí mật (nguy cơ xâm hại hoặc bắt cóc online)',
+      });
+    }
+
+    for (const hit of detectVietnameseSpoonerism(rawText)) {
+      if (!matchedGroups.includes(hit.groupId)) {
+        matchedGroups.push(hit.groupId);
+        score += hit.weight;
+      }
+      signals.push({
+        id: 'vn_spoonerism',
+        severity: 'high',
+        title: `Phát hiện nói lái / đảo vần né bộ lọc ("${hit.rawPair}" → "${hit.decodedVi}")`,
       });
     }
 
