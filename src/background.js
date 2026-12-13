@@ -75,9 +75,76 @@ if (chrome.storage && chrome.storage.onChanged) {
     if (area === 'local' && changes.settings) {
       const next = (changes.settings.newValue && changes.settings.newValue.whitelist) || [];
       cachedWhitelist = new Set(Array.isArray(next) ? next.map((h) => String(h || '').toLowerCase()) : []);
+      sendNativeSync({ type: 'WHITELIST_UPDATE', whitelist: Array.from(cachedWhitelist) });
     }
   });
 }
+
+// --- Đồng bộ song song với ứng dụng Windows Native (com.lachanso.guard) ---
+const NATIVE_HOST_NAME = 'com.lachanso.guard';
+let nativePort = null;
+let nativeRetryAfterMs = 0;
+
+function sendNativeSync(payload) {
+  if (!chrome || !chrome.runtime || typeof chrome.runtime.connectNative !== 'function') return;
+  const now = Date.now();
+  if (!nativePort) {
+    if (now < nativeRetryAfterMs) return;
+    try {
+      nativePort = chrome.runtime.connectNative(NATIVE_HOST_NAME);
+      nativePort.onMessage.addListener((msg) => {
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'ADD_WHITELIST' && msg.host) {
+          const bare = toBareHost(msg.host);
+          if (!bare) return;
+          getSettings().then((settings) => {
+            const list = Array.isArray(settings.whitelist) ? [...settings.whitelist] : [];
+            if (!list.includes(bare)) {
+              list.push(bare);
+              chrome.storage.local.set({ settings: { ...settings, whitelist: list } });
+            }
+          });
+        } else if (msg.type === 'GET_SYNC') {
+          sendNativeSync({
+            type: 'HEARTBEAT',
+            extensionId: chrome.runtime.id || '',
+            whitelist: Array.from(cachedWhitelist),
+          });
+        }
+      });
+      nativePort.onDisconnect.addListener(() => {
+        void chrome.runtime.lastError;
+        nativePort = null;
+        nativeRetryAfterMs = Date.now() + 30_000;
+      });
+      nativePort.postMessage({
+        type: 'HELLO',
+        extensionId: chrome.runtime.id || '',
+        whitelist: Array.from(cachedWhitelist),
+        at: now,
+      });
+    } catch {
+      nativePort = null;
+      nativeRetryAfterMs = now + 30_000;
+      return;
+    }
+  }
+  if (nativePort && payload) {
+    try {
+      nativePort.postMessage({ ...payload, extensionId: chrome.runtime.id || '', at: now });
+    } catch {
+      nativePort = null;
+      nativeRetryAfterMs = now + 30_000;
+    }
+  }
+}
+
+setInterval(() => {
+  sendNativeSync({ type: 'HEARTBEAT', whitelist: Array.from(cachedWhitelist) });
+}, 15_000);
+setTimeout(() => {
+  sendNativeSync({ type: 'HEARTBEAT', whitelist: Array.from(cachedWhitelist) });
+}, 800);
 
 function isHostTemporarilyBypassed(hostname) {
   if (!hostname) return false;
@@ -229,6 +296,13 @@ function appendAlertLog(entry) {
       category: entry.levelLabel,
     });
     chrome.storage.local.set({ alertLogs: logs.slice(0, 60) });
+    sendNativeSync({
+      type: 'ALERT_EVENT',
+      hostname,
+      level: entry.level,
+      score: entry.score,
+      levelLabel: entry.levelLabel,
+    });
   });
 }
 
@@ -533,13 +607,22 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const oldestKey = knownFlaggedHosts.keys().next().value;
         if (oldestKey) knownFlaggedHosts.delete(oldestKey);
       }
-      knownFlaggedHosts.set(bare, {
-        score: Number(item.score || 45),
-        levelLabel: 'Nguy hiểm cao — Liên kết đã bị cảnh báo',
-        reasons: Array.isArray(item.reasons) ? item.reasons.slice(0, 4) : [],
-        expiresAt: Date.now() + FLAGGED_HOST_TTL_MS,
-      });
+      if (bare) {
+        knownFlaggedHosts.set(bare, {
+          score: Number(item.score || 45),
+          levelLabel: 'Nguy hiểm cao — Liên kết đã bị cảnh báo',
+          reasons: Array.isArray(item.reasons) ? item.reasons.slice(0, 4) : [],
+          expiresAt: Date.now() + FLAGGED_HOST_TTL_MS,
+        });
+      }
     }
+    sendNativeSync({
+      type: 'FLAGGED_HOSTS',
+      entries: entries
+        .filter((e) => e && toBareHost(e.host) && Number(e.score || 0) >= 40)
+        .slice(0, 20)
+        .map((e) => ({ host: toBareHost(e.host), score: Number(e.score || 45), reasons: Array.isArray(e.reasons) ? e.reasons.slice(0, 3) : [] })),
+    });
     sendResponse({ ok: true });
     return false;
   }

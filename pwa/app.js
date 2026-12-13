@@ -12,12 +12,13 @@
     globalThis.AntiScamSemanticAi.init('../src/').then(() => {
       const sub = document.querySelector('.mobile-header__sub');
       if (sub && globalThis.AntiScamSemanticAi.isReady()) {
-        sub.textContent = 'Trợ lý chống lừa đảo · BGE-M3 Ngữ nghĩa + Naive Bayes';
+        sub.textContent = 'THPT Trần Kỳ Phong · BGE-M3 + Naive Bayes';
       }
     }).catch(() => {});
   }
 
-  document.getElementById('brand-icon').innerHTML = ui.ICONS.shield;
+  const brandIcon = document.getElementById('brand-icon');
+  if (brandIcon) brandIcon.innerHTML = ui.ICONS.shield;
   const uploadIco = document.getElementById('m-upload-ico');
   if (uploadIco) uploadIco.innerHTML = ui.ICONS.upload;
   document.querySelectorAll('.tab-ico').forEach((el) => {

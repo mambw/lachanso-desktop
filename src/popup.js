@@ -7,7 +7,8 @@
   const detector = globalThis.AntiScamDetector;
   const ui = globalThis.AntiScamSharedUi;
 
-  document.getElementById('brand-icon').innerHTML = ui.ICONS.shield;
+  const brandIcon = document.getElementById('brand-icon');
+  if (brandIcon) brandIcon.innerHTML = ui.ICONS.shield;
   const popupUploadIco = document.getElementById('popup-upload-ico');
   if (popupUploadIco) popupUploadIco.innerHTML = ui.ICONS.upload;
   document.querySelectorAll('.tab-ico').forEach((el) => {

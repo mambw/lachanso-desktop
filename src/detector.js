@@ -197,6 +197,8 @@
       patterns: [
         'phim sex', 'web sex', 'clip sex', 'clip nong', 'clip 18+', 'phim 18+',
         'phim nguoi lon', 'phim cap 3', 'truyen sex', 'truyen nguoi lon', 'anh nong',
+        'chat sex', 'call sex', 'goi sex', 'show hang', 'lo clip',
+        'xem 18+', 'anh 18+', 'link 18+', 'nhom 18+',
         'link full khong che', 'khong che hd', 'gai goi', 'vlxx', 'xvideos', 'xnxx',
         'pornhub', 'xhamster', 'javhd', 'javfull', 'nhentai', 'hentai', 'thiendia',
         'rphang', 'heovl', 'web doi truy', 'an pham doi truy', 'xem sex mien phi',
@@ -355,10 +357,18 @@
       severity: 'high',
       tag: 'viết tắt nội dung 18+',
       regex: new RegExp(
-        `${SHORTHAND_B}(?:(?:link|clip|phim|web|anh|truyen|nhom|gui|xin|xem)\\s+(?:18\\+?|sex)|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
+        `${SHORTHAND_B}(?:18\\+|sex|(?:chat|call|goi|link|clip|phim|web|anh|truyen|nhom|gui|xin|xem)\\s+(?:18\\+?|sex)|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
       ),
     },
   ];
+
+  const SEMANTIC_ONLY_EXPLICIT_GROUPS = new Set([
+    'adult_nsfw',
+    'harassment_threat',
+    'misinfo_fake_news',
+    'illegal_contraband',
+    'illegal_black_credit',
+  ]);
 
   function normalizeHomoglyphs(label) {
     return label
@@ -922,10 +932,10 @@
     const opts = options || {};
     const semanticOnly = Boolean(opts.semanticOnly);
     const lowerRaw = String(rawText || '').replace(ZERO_WIDTH_RE, '').toLowerCase();
-    const deobfRaw = semanticOnly ? lowerRaw.trim() : deobfuscateChatText(rawText);
+    const deobfRaw = deobfuscateChatText(rawText);
     const hasDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(lowerRaw);
     const folded = foldVietnamese(rawText);
-    const deobfFolded = !semanticOnly && deobfRaw !== lowerRaw.trim() ? foldVietnamese(deobfRaw) : folded;
+    const deobfFolded = deobfRaw !== lowerRaw.trim() ? foldVietnamese(deobfRaw) : folded;
     if ((!folded && !deobfFolded) || CHAT_UI_CHROME_RE.test(folded)) {
       return { score: 0, matchedGroups: [], signals: [], aiLocal: null, aiSemantic: null };
     }
@@ -935,82 +945,82 @@
     const signals = [];
     let score = 0;
 
-    if (!semanticOnly) {
-      for (const group of BEHAVIOR_GROUPS) {
-        const hits = [];
-        for (const pat of group.patterns) {
-          let matched = false;
-          if (Object.prototype.hasOwnProperty.call(ACCENTED_REQUIRED, pat)) {
-            matched = hasDiacritics
-              ? lowerRaw.includes(ACCENTED_REQUIRED[pat]) || deobfRaw.includes(ACCENTED_REQUIRED[pat])
-              : new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(folded) ||
-                new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(deobfFolded);
-          } else {
-            matched = folded.includes(pat) || deobfFolded.includes(pat);
-          }
-          if (matched) {
-            hits.push(pat);
-          }
+    for (const group of BEHAVIOR_GROUPS) {
+      if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(group.id)) continue;
+      const hits = [];
+      for (const pat of group.patterns) {
+        let matched = false;
+        if (Object.prototype.hasOwnProperty.call(ACCENTED_REQUIRED, pat)) {
+          matched = hasDiacritics
+            ? lowerRaw.includes(ACCENTED_REQUIRED[pat]) || deobfRaw.includes(ACCENTED_REQUIRED[pat])
+            : new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(folded) ||
+              new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(deobfFolded);
+        } else {
+          matched = folded.includes(pat) || deobfFolded.includes(pat);
         }
-        if (hits.length > 0) {
-          matchedGroups.push(group.id);
-          groupHits[group.id] = hits;
-          score += group.weight;
-          signals.push({
-            id: `text_${group.id}`,
-            severity: ['isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat', 'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit'].includes(group.id)
-              ? 'high'
-              : 'medium',
-            title: `${group.label} (${hits.slice(0, 2).join(', ')})`,
-          });
+        if (matched) {
+          hits.push(pat);
         }
       }
-
-      for (const rule of CHAT_SHORTHAND_RULES) {
-        if (matchedGroups.includes(rule.groupId)) continue;
-        if (rule.regex.test(deobfFolded) || rule.regex.test(deobfRaw) || rule.regex.test(folded)) {
-          matchedGroups.push(rule.groupId);
-          groupHits[rule.groupId] = [rule.tag];
-          score += rule.weight;
-          signals.push({
-            id: `text_${rule.groupId}_shorthand`,
-            severity: rule.severity,
-            title: `${rule.label} (${rule.tag})`,
-          });
-        }
-      }
-
-      const mildIsolationOnly =
-        matchedGroups.length === 1 &&
-        matchedGroups[0] === 'isolation' &&
-        (groupHits.isolation || []).every((h) => MILD_ISOLATION_ONLY.has(h));
-
-      if (matchedGroups.length >= 2) {
-        const bonus = matchedGroups.includes('isolation') ? 28 : 18;
-        score += bonus;
+      if (hits.length > 0) {
+        matchedGroups.push(group.id);
+        groupHits[group.id] = hits;
+        score += group.weight;
         signals.push({
-          id: 'composite_manipulation',
-          severity: 'high',
-          title: `Phát hiện đồng thời ${matchedGroups.length} nhóm dấu hiệu bất thường`,
+          id: `text_${group.id}`,
+          severity: ['isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat', 'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit'].includes(group.id)
+            ? 'high'
+            : 'medium',
+          title: `${group.label} (${hits.slice(0, 2).join(', ')})`,
         });
-      } else if (
-        mildIsolationOnly ||
-        (matchedGroups.length === 1 &&
-          !matchedGroups.includes('gambling_illegal') &&
-          !matchedGroups.includes('adult_nsfw') &&
-          !matchedGroups.includes('harassment_threat') &&
-          !matchedGroups.includes('misinfo_fake_news') &&
-          !matchedGroups.includes('illegal_contraband') &&
-          !matchedGroups.includes('illegal_black_credit') &&
-          score < 35)
-      ) {
-        // Một nhóm đơn lẻ (hoặc cụm cô lập nhẹ đứng riêng lẻ) giữ ở mức thấp để tránh báo nhầm hội thoại đời thường
-        score = Math.min(score, 22);
       }
     }
 
+    for (const rule of CHAT_SHORTHAND_RULES) {
+      if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(rule.groupId)) continue;
+      if (matchedGroups.includes(rule.groupId)) continue;
+      if (rule.regex.test(deobfFolded) || rule.regex.test(deobfRaw) || rule.regex.test(folded)) {
+        matchedGroups.push(rule.groupId);
+        groupHits[rule.groupId] = [rule.tag];
+        score += rule.weight;
+        signals.push({
+          id: `text_${rule.groupId}_shorthand`,
+          severity: rule.severity,
+          title: `${rule.label} (${rule.tag})`,
+        });
+      }
+    }
+
+    const mildIsolationOnly =
+      matchedGroups.length === 1 &&
+      matchedGroups[0] === 'isolation' &&
+      (groupHits.isolation || []).every((h) => MILD_ISOLATION_ONLY.has(h));
+
+    if (matchedGroups.length >= 2) {
+      const bonus = matchedGroups.includes('isolation') ? 28 : 18;
+      score += bonus;
+      signals.push({
+        id: 'composite_manipulation',
+        severity: 'high',
+        title: `Phát hiện đồng thời ${matchedGroups.length} nhóm dấu hiệu bất thường`,
+      });
+    } else if (
+      mildIsolationOnly ||
+      (matchedGroups.length === 1 &&
+        !matchedGroups.includes('gambling_illegal') &&
+        !matchedGroups.includes('adult_nsfw') &&
+        !matchedGroups.includes('harassment_threat') &&
+        !matchedGroups.includes('misinfo_fake_news') &&
+        !matchedGroups.includes('illegal_contraband') &&
+        !matchedGroups.includes('illegal_black_credit') &&
+        score < 35)
+    ) {
+      // Một nhóm đơn lẻ (hoặc cụm cô lập nhẹ đứng riêng lẻ) giữ ở mức thấp để tránh báo nhầm hội thoại đời thường
+      score = Math.min(score, 22);
+    }
+
     const GROOMING_SECRECY_RE =
-      /(?:(?:chup|quay|gui|cho xem).{0,28}(?:anh|hinh|clip|video|cho anh|gui anh|cho em|gui em|rieng tu|nhay cam|khong mac)|(?:chup gui|quay gui)).{0,35}(?:dung|khong|ko|k)\s+(?:noi|ke|bao|cho)\s+(?:voi\s+)?(?:ai|bo me|ba me|gia dinh|nha|nguoi lon|thay co)|(?:dung|khong|ko|k)\s+(?:noi|ke|bao|cho)\s+(?:voi\s+)?(?:ai|bo me|ba me|gia dinh|nha|nguoi lon|thay co).{0,35}(?:chup|quay|gui|anh rieng tu|clip|chuyen tien|ma otp|ra ngoai mot minh)/;
+      /(?:(?:chup|quay|gui|cho xem).{0,28}(?:anh|hinh|clip|video|cho anh|gui anh|cho em|gui em|cho chu|gui chu|cho bac|gui bac|cho thay|gui thay|cho co|gui co|rieng tu|nhay cam|khong mac)|(?:chup gui|quay gui|gui cho chu|gui chu|gui cho bac|gui bac)).{0,35}(?:dung|khong|ko|k)\s+(?:noi|ke|bao|cho)\s+(?:voi\s+)?(?:ai|bo me|ba me|gia dinh|nha|nguoi lon|thay co)|(?:dung|khong|ko|k)\s+(?:noi|ke|bao|cho)\s+(?:voi\s+)?(?:ai|bo me|ba me|gia dinh|nha|nguoi lon|thay co).{0,35}(?:chup|quay|gui|anh rieng tu|clip|chuyen tien|ma otp|ra ngoai mot minh)/;
     if (GROOMING_SECRECY_RE.test(deobfFolded)) {
       if (!matchedGroups.includes('isolation')) matchedGroups.push('isolation');
       score += 56;

@@ -1064,3 +1064,24 @@ test('TC-1.41: Thời lượng cuộc gọi / nhãn UI chat ("0 phút 31 giây")
     assert.notEqual(res.level, 'safe');
   }
 });
+
+test('TC-1.42: Bắt dụ dỗ chú/bác/thầy/cô và các hành vi 18+/đe dọa/hàng cấm/tín dụng đen trên chat semanticOnly', () => {
+  for (const riskTxt of [
+    'gửi cho chú đi đừng nói ai',
+    '18+',
+    'sex',
+    'chat sex',
+    'tao giết mày',
+    'bán pháo nổ tự chế',
+    'vay nóng chỉ cần cccd',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: riskTxt, semanticOnly: true });
+    assert.ok(res.score >= 30, `Expected "${riskTxt}" to be flagged (>= 30), got ${res.score}`);
+    assert.notEqual(res.level, 'safe');
+  }
+
+  for (const benign of ['tôi 18 tuổi', 'áo unisex', 'giáo dục giới tính']) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: benign, semanticOnly: true });
+    assert.equal(res.score, 0, `Expected "${benign}" to stay safe (0), got ${res.score}`);
+  }
+});
