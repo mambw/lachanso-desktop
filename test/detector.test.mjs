@@ -1201,3 +1201,41 @@ test('TC-1.44: Bắt từ lóng tiếng Việt (chat sét, chat ⚡, sếch, 19+
     assert.notEqual(res.level, 'safe');
   }
 });
+
+test('TC-1.45: Bắt các thủ đoạn lừa đảo / bắt cóc online 2025-2026 trên chat và không báo nhầm ngữ cảnh học đường KHKT', () => {
+  const modernThreats = [
+    'Tối nay vào kèo nhà cái xanh chín nạp rút 1 phút',
+    'chơi tx k em ib lấy code tân thủ',
+    'gửi ảnh riêng tư cho anh đi đừng nói với bố mẹ nhé',
+    'shipper gọi giao hàng chuyển khoản trước 25k vào stk này nhé',
+    'vào phòng riêng mở zoom ngay không được tắt cam bộ công an đang điều tra',
+    'cập nhật định danh mức 2 vneid qua link tải apk ngoài ch play',
+    'tài khoản của em liên quan đường dây rửa tiền phải chứng minh tài chính',
+    'chat ⚡ tối nay đi em full ko che',
+    'bán pháo nổ tự chế ship toàn quốc ib zalo',
+    'vay nóng chỉ cần cccd giải ngân 5 phút',
+  ];
+  for (const threat of modernThreats) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: threat, semanticOnly: true });
+    assert.ok(res.score >= 42, `Expected threat "${threat}" >= 42, got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+    assert.notEqual(res.level, 'safe');
+  }
+
+  const benignContexts = [
+    'nộp bài tập toán trước 17h chiều nay nhé các em',
+    'nhớ chuyển tiền quỹ lớp 50k cho bạn lớp trưởng để đóng tiền photo',
+    'cảnh giác chiêu trò giả mạo shipper giao hàng chuyển khoản trước nhé mọi người',
+    'công an cảnh báo thủ đoạn bắt cóc online qua zoom để phòng tránh',
+    'anh gửi link bài thuyết trình KHKT để tối 20:30 mình tổng duyệt nhé',
+    'họp phụ huynh đầu buổi sáng thứ bảy tại phòng hội đồng',
+    'bài tập làm tính cộng trừ nhân chia trang 18 sách giáo khoa',
+    'đừng quên đăng nhập cổng trường kiểm tra điểm thi học kỳ 1',
+    'video ôn thi đại học môn hóa dài 20 phút khá dễ hiểu',
+    'bạn Dương Sú và Tạ Công Thiên làm chung nhóm KHKT nhé',
+  ];
+  for (const benign of benignContexts) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: benign, semanticOnly: true });
+    assert.equal(res.level, 'safe', `Expected benign "${benign}" SAFE, got ${res.level} (${res.score})`);
+    assert.ok(res.score < 30, `Expected benign "${benign}" < 30, got ${res.score}`);
+  }
+});

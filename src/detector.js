@@ -270,7 +270,7 @@
   const COMMERCIAL_GAMBLING_PROMO_RE =
     /(uy tin|xanh chin|dang ky ngay|link vao|nap 100k|nap rut|tang 200k|tang cuoc|khuyen mai|ib vao nhom|code tan thu|hoan tra cuoc|muc tra thuong|top\s*\d+|apps on google play|\/store\/|bao an|keo nha cai|link tai|dang cap|soi keo|app ca do|web ca do|keo bong da|tai app|vao keo|chot keo)/;
   const BENIGN_SECURITY_WARNING_RE =
-    /(khong chia se ma otp|tuyet doi khong cung cap|khuyen cao khach hang|khong gui otp cho bat ky ai|canh bao thu doan|tuyet doi khong chuyen tien|khuyen cao nguoi dan|phong tranh bay|nhan biet lua dao|khong lam theo yeu cau chuyen tien)/;
+    /(khong chia se ma otp|tuyet doi khong cung cap|khuyen cao khach hang|khong gui otp cho bat ky ai|canh bao thu doan|canh giac (?:chieu tro|thu doan|bay|lua dao)|tuyet doi khong chuyen tien|khuyen cao nguoi dan|phong tranh bay|nhan biet lua dao|khong lam theo yeu cau chuyen tien)/;
   const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
 
   function foldVietnamese(input) {
@@ -1176,6 +1176,35 @@
         severity: 'high',
         title: 'Dấu hiệu dụ dỗ gửi ảnh riêng tư / yêu cầu giữ bí mật (nguy cơ xâm hại hoặc bắt cóc online)',
       });
+    }
+
+    const EXPLICIT_CHAT_SCAM_RULES = [
+      {
+        id: 'fake_shipper_transfer',
+        weight: 52,
+        title: 'Dấu hiệu giả mạo shipper / giao hàng yêu cầu chuyển khoản trước hoặc gửi OTP',
+        regex: /(?:shipper|giao hang|buu pham|don hang).{0,35}(?:chuyen khoan truoc|ck truoc|vao stk|chuyen phi|gui ma otp)/,
+      },
+      {
+        id: 'fake_vneid_apk',
+        weight: 58,
+        title: 'Dấu hiệu giả mạo VNeID / cơ quan nhà nước dụ cài tệp APK hoặc app lạ',
+        regex: /(?:vneid|dinh danh muc 2|can cuoc|dich vu cong|thue dien tu|dien luc).{0,45}(?:link tai|tai apk|file apk|ngoai ch play|cap nhat qua link|cai app|app la)/,
+      },
+      {
+        id: 'fake_police_scam',
+        weight: 62,
+        title: 'Dấu hiệu mạo danh công an / viện kiểm sát đe dọa rửa tiền hoặc ép chứng minh tài chính',
+        regex: /(?:(?:lien quan.{0,22}(?:rua tien|ma tuy|duong day|chuyen an)|lenh bat|vien kiem sat).{0,45}(?:chung minh tai chinh|chung minh vo toi|chuyen tien|phong rieng|mo zoom|khong duoc tat cam)|(?:vao phong rieng|mo zoom|khong duoc tat cam).{0,55}(?:bo cong an|cong an|vien kiem sat|dieu tra|chuyen an))/,
+      },
+    ];
+    for (const rule of EXPLICIT_CHAT_SCAM_RULES) {
+      if (rule.regex.test(deobfFolded)) {
+        if (!matchedGroups.includes('impersonation')) matchedGroups.push('impersonation');
+        if (!matchedGroups.includes('credential_or_money')) matchedGroups.push('credential_or_money');
+        score += rule.weight;
+        signals.push({ id: rule.id, severity: 'high', title: rule.title });
+      }
     }
 
     for (const hit of detectVietnameseSpoonerism(rawText)) {
