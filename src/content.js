@@ -250,19 +250,38 @@
         synth.speak(utter);
         return;
       }
-      playAlertChime();
-      if (btnEl) {
-        const prevHtml = btnEl.innerHTML;
-        const prevNodes = btnEl.childNodes ? Array.from(btnEl.childNodes) : null;
-        btnEl.textContent = 'Chưa cài giọng Việt';
-        btnEl.title = 'Windows/Trình duyệt chưa có giọng đọc Tiếng Việt (chỉ có en-US).';
-        setTimeout(() => {
-          if (!btnEl || !btnEl.isConnected) return;
-          setSafeHtml(btnEl, prevHtml, () => {
-            if (prevNodes && typeof btnEl.replaceChildren === 'function') btnEl.replaceChildren(...prevNodes);
-          });
-        }, 3500);
+      const fallbackToChime = () => {
+        playAlertChime();
+        if (btnEl) {
+          const prevHtml = btnEl.innerHTML;
+          const prevNodes = btnEl.childNodes ? Array.from(btnEl.childNodes) : null;
+          btnEl.textContent = 'Chưa cài giọng Việt';
+          btnEl.title = 'Windows/Trình duyệt chưa có giọng đọc Tiếng Việt (chỉ có en-US).';
+          setTimeout(() => {
+            if (!btnEl || !btnEl.isConnected) return;
+            setSafeHtml(btnEl, prevHtml, () => {
+              if (prevNodes && typeof btnEl.replaceChildren === 'function') btnEl.replaceChildren(...prevNodes);
+            });
+          }, 3500);
+        }
+      };
+      if (typeof chrome !== 'undefined' && chrome.runtime && typeof chrome.runtime.sendMessage === 'function') {
+        try {
+          chrome.runtime.sendMessage(
+            { type: 'SPEAK_ALERT_NATIVE', text: String(text || '') },
+            (resp) => {
+              if (chrome.runtime.lastError || !resp || !resp.ok) {
+                fallbackToChime();
+              }
+            },
+          );
+          return;
+        } catch {
+          fallbackToChime();
+          return;
+        }
       }
+      fallbackToChime();
     };
 
     const initialVoices = typeof synth.getVoices === 'function' ? synth.getVoices() : [];
@@ -1201,8 +1220,10 @@
 
     const stripMetaSuffix = (s) =>
       String(s || '')
-        .replace(/\s+(?:\d{1,2}:\d{2}|Đã gửi|Đã xem|Đã nhận)\s*$/i, '')
+        .replace(/(?:\s+(?:\d{1,2}:\d{2}(?:\s*(?:SA|CH|AM|PM))?|Đã gửi|Đã xem|Đã nhận))+\s*$/i, '')
         .trim();
+
+    const isMetaChromeLine = (s) => /^(?:\d{1,2}:\d{2}(?:\s*(?:SA|CH|AM|PM))?|đã gửi|đã xem|đã nhận|hôm nay|hôm qua)$/i.test(s);
 
     const collectEntriesFromNodes = (nodeList) => {
       const bubbleEntries = [];
@@ -1230,10 +1251,10 @@
         const lines = rawTxt
           .split(/\r?\n+/)
           .map((s) => stripMetaSuffix(s.replace(/\s+/g, ' ').trim()))
-          .filter((s) => s.length >= 2 && s.length <= 600);
+          .filter((s) => s.length >= 2 && s.length <= 600 && !isMetaChromeLine(s));
         for (const ln of lines) bubbleEntries.push({ text: ln, el: node });
         const compact = stripMetaSuffix(rawTxt.replace(/\s+/g, ' ').trim());
-        if (lines.length > 1 && compact.length >= 2 && compact.length <= 600) {
+        if (lines.length > 1 && compact.length >= 2 && compact.length <= 600 && !isMetaChromeLine(compact)) {
           bubbleEntries.push({ text: compact, el: node });
         }
       }

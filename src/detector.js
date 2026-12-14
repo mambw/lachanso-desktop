@@ -464,7 +464,7 @@
       severity: 'high',
       tag: 'viết tắt nội dung 18+',
       regex: new RegExp(
-        `${SHORTHAND_B}(?:(?:1[89]|2[01])\\s*\\+|sex|(?:chat|call|goi|link|clip|phim|web|anh|truyen|nhom|gui|xin|xem)\\s+(?:(?:1[89]|2[01])\\s*\\+?|sex)|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
+        `${SHORTHAND_B}(?:(?:1[89]|2[01])\\s*\\+|sex|(?:full|clip|link|phim|anh)\\s+(?:ko|k|khong)\\s+che)${SHORTHAND_E}`,
       ),
     },
   ];
@@ -1024,16 +1024,45 @@
   }
 
   const ACCENTED_REQUIRED = {
-    'ca do': 'cá độ',
-    'ca cuoc': 'cá cược',
-    'danh bac': 'đánh bạc',
-    'nha cai': 'nhà cái',
-    'danh bai': 'đánh bài',
-    'danh de': 'đánh đề',
-    'lo de': 'lô đề',
-    'da ga': 'đá gà',
-    'ban ca': 'bắn cá',
+    'ca do': ['cá độ'],
+    'ca cuoc': ['cá cược'],
+    'danh bac': ['đánh bạc'],
+    'nha cai': ['nhà cái'],
+    'danh bai': ['đánh bài'],
+    'danh de': ['đánh đề'],
+    'lo de': ['lô đề'],
+    'da ga': ['đá gà'],
+    'ban ca': ['bắn cá'],
+    'du ma': ['đụ má', 'đù má'],
+    'dit me': ['địt mẹ', 'đít mẹ'],
+    'vai lon': ['vãi lồn'],
+    'ngu lon': ['ngu lồn'],
+    'dau buoi': ['đầu buồi'],
+    'anh nong': ['ảnh nóng'],
+    'clip nong': ['clip nóng'],
+    'lam tinh': ['làm tình'],
+    'bu lon': ['bú lồn'],
+    'bu cac': ['bú cặc'],
+    'lo clip': ['lộ clip'],
+    'gai goi': ['gái gọi'],
+    'soc lo': ['sóc lọ'],
+    'chich nhau': ['chịch nhau'],
+    'tai xiu': ['tài xỉu'],
+    'no hu': ['nổ hũ'],
+    'xoc dia': ['xóc đĩa'],
+    'keo ngu': ['kẹo ngủ'],
+    'keo thom': ['kèo thơm'],
+    'soi keo': ['soi kèo'],
+    'vao keo': ['vào kèo'],
   };
+
+  function isLikelyProperName(rawText) {
+    const trimmed = String(rawText || '').replace(ZERO_WIDTH_RE, '').normalize('NFC').trim();
+    if (!trimmed) return false;
+    const words = trimmed.split(/\s+/);
+    if (words.length < 2 || words.length > 4) return false;
+    return words.every((w) => /^\p{Lu}\p{Ll}+$/u.test(w));
+  }
 
   function analyzeText(rawText, options) {
     const opts = options || {};
@@ -1052,20 +1081,31 @@
     const signals = [];
     let score = 0;
 
+    const matchesPattern = (pat) => {
+      if (Object.prototype.hasOwnProperty.call(ACCENTED_REQUIRED, pat)) {
+        if (hasDiacritics) {
+          const variants = ACCENTED_REQUIRED[pat];
+          return variants.some((v) => lowerRaw.includes(v) || deobfRaw.includes(v));
+        }
+        const patRe = new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`);
+        const matchUnaccented = (s) => {
+          if (!patRe.test(s)) return false;
+          if (pat === 'du ma') {
+            const cleaned = s.replace(/(?:^|\s)(?:vi|thi)\s+du ma(?:\s|$|[?!.,:;])/g, ' ');
+            return patRe.test(cleaned);
+          }
+          return true;
+        };
+        return matchUnaccented(folded) || matchUnaccented(deobfFolded);
+      }
+      return folded.includes(pat) || deobfFolded.includes(pat);
+    };
+
     for (const group of BEHAVIOR_GROUPS) {
       if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(group.id)) continue;
       const hits = [];
       for (const pat of group.patterns) {
-        let matched = false;
-        if (Object.prototype.hasOwnProperty.call(ACCENTED_REQUIRED, pat)) {
-          matched = hasDiacritics
-            ? lowerRaw.includes(ACCENTED_REQUIRED[pat]) || deobfRaw.includes(ACCENTED_REQUIRED[pat])
-            : new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(folded) ||
-              new RegExp(`(?:^|\\s)${pat}(?:\\s|$|[?!.,:;])`).test(deobfFolded);
-        } else {
-          matched = folded.includes(pat) || deobfFolded.includes(pat);
-        }
-        if (matched) {
+        if (matchesPattern(pat)) {
           hits.push(pat);
         }
       }
@@ -1214,8 +1254,13 @@
     const sem = !opts.disableSemantic && !isBenignSecurityWarning ? root.AntiScamSemanticAi : null;
     const semInput = String(rawText || '').replace(ZERO_WIDTH_RE, '');
     const isBareUrlText = /^https?:\/\/\S+$/i.test(semInput.trim());
+    const skipProperNameSem =
+      semanticOnly &&
+      matchedGroups.length === 0 &&
+      isLikelyProperName(semInput) &&
+      !BEHAVIOR_GROUPS.some((g) => g.patterns.some((pat) => matchesPattern(pat)));
     const minSemChars = semanticOnly ? 5 : 12;
-    if (!isBareUrlText && sem && typeof sem.isReady === 'function' && sem.isReady() && typeof sem.predict === 'function' && folded.length >= minSemChars) {
+    if (!isBareUrlText && !skipProperNameSem && sem && typeof sem.isReady === 'function' && sem.isReady() && typeof sem.predict === 'function' && folded.length >= minSemChars) {
       const computeSemPts = (pred) => {
         if (!pred || pred.label === 'safe') return 0;
         const rp = pred.riskProb != null ? pred.riskProb : Math.max(0, 1 - ((pred.probs && pred.probs.safe) || 0));

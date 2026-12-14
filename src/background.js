@@ -85,11 +85,12 @@ const NATIVE_HOST_NAME = 'com.lachanso.guard';
 let nativePort = null;
 let nativeRetryAfterMs = 0;
 
-function sendNativeSync(payload) {
+function sendNativeSync(payload, opts) {
   if (!chrome || !chrome.runtime || typeof chrome.runtime.connectNative !== 'function') return;
   const now = Date.now();
+  const forceConnect = Boolean(opts && opts.forceConnect);
   if (!nativePort) {
-    if (now < nativeRetryAfterMs) return;
+    if (!forceConnect && now < nativeRetryAfterMs) return;
     try {
       nativePort = chrome.runtime.connectNative(NATIVE_HOST_NAME);
       nativePort.onMessage.addListener((msg) => {
@@ -653,6 +654,17 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       // ignore invalid URL
     }
     sendResponse({ ok: true });
+    return false;
+  }
+
+  if (msg.type === 'SPEAK_ALERT_NATIVE') {
+    const cleanText = String(msg.text || '').trim();
+    if (!cleanText) {
+      sendResponse({ ok: false });
+      return false;
+    }
+    sendNativeSync({ type: 'SPEAK_ALERT', text: cleanText }, { forceConnect: true });
+    sendResponse({ ok: Boolean(nativePort) });
     return false;
   }
 

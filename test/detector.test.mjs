@@ -1148,8 +1148,56 @@ test('TC-1.44: Bắt từ lóng tiếng Việt (chat sét, chat ⚡, sếch, 19+
     'tôi 19 tuổi',
     'trời đánh sét',
     'kéo lê đồ đạc',
+    'Giỡn chứ ví dụ mà k bt xài skill đi',
+    'vi du ma k bt xai skill',
+    'Dương Sú',
+    'Tạ Công Thiên',
+    'Nguyễn Việt Thắng',
+    'hỗ trợ thui ạ. Vì đây là dự án của anh\n20:53',
+    'còn nhiều cái em chưa rõ, hôm nào rãnh tổng quát cho em về mô hình của anh nhé để em hiểu rõ hơn và phần thuyết trình ổn hơn nha\n20:50',
+    'Là nó tự tìm 22:16 Xong nó tự chạy 22:17',
+    'nhóm 19 người họp lúc 20:30',
+    'gửi anh 21 file',
+    'clip 20 phút',
+    'xem video 18 phút',
+    'họp đầu buổi sáng nhé',
+    'bé làm tính cộng nhanh ghê',
+    'tiền bù các khoản chi phí',
+    'để anh gài gói quà lại',
+    'tải xíu file này giúp mình',
+    'clip nông nghiệp xanh',
   ]) {
     const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: benign, semanticOnly: true });
     assert.equal(res.score, 0, `Expected "${benign}" to stay safe (0), got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+  }
+
+  for (const benignSub of ['anh nóng quá bật quạt đi', 'em lo clip thuyết trình bị lỗi']) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: benignSub, semanticOnly: true });
+    assert.equal(res.level, 'safe', `Expected "${benignSub}" safe, got level=${res.level} (${res.score})`);
+    assert.ok(res.score < 30, `Expected "${benignSub}" < 30, got ${res.score}`);
+    assert.equal(res.signals.length, 0, `Expected "${benignSub}" no signals, got ${res.signals.map((s) => s.id).join(', ')}`);
+  }
+
+  for (const riskTxt of [
+    'đụ má mày',
+    'du ma may',
+    'mẹ mày',
+    'Cá độ',
+    'Cá Độ',
+    'ảnh 18+',
+    'clip 21+',
+    'chat sex',
+    'full ko che',
+    'đầu buồi',
+    'ảnh nóng',
+    'làm tình',
+    'lộ clip',
+    'bú cặc',
+    'gái gọi',
+    'tài xỉu',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: riskTxt, semanticOnly: true });
+    assert.ok(res.score >= 30, `Expected "${riskTxt}" to remain flagged (>= 30), got ${res.score}`);
+    assert.notEqual(res.level, 'safe');
   }
 });
