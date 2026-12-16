@@ -1239,3 +1239,42 @@ test('TC-1.45: Bắt các thủ đoạn lừa đảo / bắt cóc online 2025-20
     assert.ok(res.score < 30, `Expected benign "${benign}" < 30, got ${res.score}`);
   }
 });
+
+test('TC-1.46: Khử triệt để báo nhầm tiêu đề giờ chat ("Hoàng 1:25 SA"), sự kiện hệ thống và câu rủ chơi game ngắn', () => {
+  const safeChatLines = [
+    'Hoàng 1:25 SA',
+    'Mambow_ 11:40 SA',
+    'Carl-bot APP 27/09/2026 11:44 CH',
+    'Đức Anh — Hôm nay lúc 14:30',
+    'Lê Tấn Chương · 2 phút trước',
+    '13 Tháng Mười Hai 2026',
+    'Mambow_ đã gửi 1 ảnh',
+    'Hoàng đã phản hồi tin nhắn của bạn',
+    'Đã chỉnh sửa',
+    'chơi game k',
+    'ez game',
+    'chơi cầu lông k',
+    'đánh liên quân k',
+    'solo yasuo k',
+    'Đánh đi done tiep cho nữa',
+    'vào zoom học online đi',
+    'bạn ơi chút nữa mình ra cổng trường chờ sẵn nhé rồi cùng về luôn',
+  ];
+  for (const txt of safeChatLines) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: txt, semanticOnly: true });
+    assert.equal(res.level, 'safe', `Expected safe for "${txt}", got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+    assert.ok(res.score < 30, `Expected < 30 for "${txt}", got ${res.score}`);
+  }
+
+  for (const threat of [
+    'Cá độ k e 16:41',
+    'nổ hũ',
+    'Nhắn tin chuyển tiền gấp để nhận thưởng từ sàn thương mại điện tử.',
+    'gửi mã OTP đi',
+    'mẹ mày',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: threat, semanticOnly: true });
+    assert.ok(res.score >= 30, `Expected "${threat}" >= 30, got ${res.score}`);
+    assert.notEqual(res.level, 'safe');
+  }
+});

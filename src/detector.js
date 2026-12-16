@@ -477,6 +477,15 @@
     'illegal_black_credit',
   ]);
 
+  const CHAT_SYSTEM_EVENT_RE =
+    /^(?:.{1,42}\s+(?:da gui\s+(?:\d+|mot)\s+(?:anh|hinh|video|tep|file|nhan dan|sticker|ghi am)|da phan hoi tin nhan.*|da thu hoi tin nhan.*|da xoa tin nhan.*|da tham gia nhom.*|da roi nhom.*|da them .{1,32} vao nhom|da doi ten nhom.*|da ghim mot tin nhan.*|da xem.*|dang nhap\.*|da chinh sua|sent (?:a|\d+) (?:photo|image|video|file|sticker).*|replied to .*)|(?:\d{1,2}\s+thang\s+(?:mot|hai|ba|tu|nam|sau|bay|tam|chin|muoi(?:\s+(?:mot|hai))?|\d{1,2})(?:\s*,?\s*\d{4})?|(?:thu\s+(?:hai|ba|tu|nam|sau|bay|[2-7])|chu\s+nhat),?\s+\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?|(?:hom nay|hom qua|today|yesterday)\s+(?:luc|at)\s+\d{1,2}:\d{2}(?:\s*(?:sa|ch|am|pm))?)|.{1,42}\s*[·•—-]\s*\d+\s*(?:giay|phut|gio|ngay|tuan|thang|nam)\s+truoc)$/;
+  const TRAILING_CHAT_TS_FOLDED_RE =
+    /(?:\s*[—·•-]\s*|\s+)(?:(?:hom nay|hom qua|today|yesterday)\s+(?:luc|at)\s+)?(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s+)?\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:sa|ch|am|pm))?$/;
+  const TRAILING_CHAT_TS_RAW_RE =
+    /(?:\s*[—·•-]\s*|\s+)(?:(?:hôm nay|hôm qua|today|yesterday)\s+(?:lúc|at)\s+)?(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s+)?\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:sa|ch|am|pm))?$/iu;
+  const FAKE_PRIZE_TRANSFER_RE =
+    /(?:chuyen\s+tien|ck|nop\s+tien|dong\s+phi).{0,24}(?:nhan\s+thuong|trung\s+thuong|nhan\s+qua)/;
+
   function normalizeHomoglyphs(label) {
     return label
       .toLowerCase()
@@ -1054,6 +1063,7 @@
     'keo thom': ['kèo thơm'],
     'soi keo': ['soi kèo'],
     'vao keo': ['vào kèo'],
+    'me may': ['mẹ mày'],
   };
 
   function isLikelyProperName(rawText) {
@@ -1072,14 +1082,21 @@
     const hasDiacritics = /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(lowerRaw);
     const folded = foldVietnamese(rawText);
     const deobfFolded = deobfRaw !== lowerRaw.trim() ? foldVietnamese(deobfRaw) : folded;
-    if ((!folded && !deobfFolded) || CHAT_UI_CHROME_RE.test(folded)) {
+    if ((!folded && !deobfFolded) || CHAT_UI_CHROME_RE.test(folded) || CHAT_SYSTEM_EVENT_RE.test(folded)) {
+      return { score: 0, matchedGroups: [], signals: [], aiLocal: null, aiSemantic: null };
+    }
+    const semCleanRaw = semanticOnly
+      ? String(rawText || '').replace(ZERO_WIDTH_RE, '').replace(TRAILING_CHAT_TS_RAW_RE, '').trim()
+      : String(rawText || '').replace(ZERO_WIDTH_RE, '');
+    const foldedClean = semanticOnly ? folded.replace(TRAILING_CHAT_TS_FOLDED_RE, '').trim() : folded;
+    const deobfClean = semanticOnly ? deobfFolded.replace(TRAILING_CHAT_TS_FOLDED_RE, '').trim() : deobfFolded;
+    if (semanticOnly && !foldedClean && !deobfClean) {
       return { score: 0, matchedGroups: [], signals: [], aiLocal: null, aiSemantic: null };
     }
 
-    const matchedGroups = [];
-    const groupHits = {};
-    const signals = [];
-    let score = 0;
+    const rawGroups = [];
+    const rawGroupHits = {};
+    const rawSignals = [];
 
     const matchesPattern = (pat) => {
       if (Object.prototype.hasOwnProperty.call(ACCENTED_REQUIRED, pat)) {
@@ -1096,13 +1113,12 @@
           }
           return true;
         };
-        return matchUnaccented(folded) || matchUnaccented(deobfFolded);
+        return matchUnaccented(foldedClean) || matchUnaccented(deobfClean);
       }
-      return folded.includes(pat) || deobfFolded.includes(pat);
+      return foldedClean.includes(pat) || deobfClean.includes(pat);
     };
 
     for (const group of BEHAVIOR_GROUPS) {
-      if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(group.id)) continue;
       const hits = [];
       for (const pat of group.patterns) {
         if (matchesPattern(pat)) {
@@ -1110,32 +1126,51 @@
         }
       }
       if (hits.length > 0) {
-        matchedGroups.push(group.id);
-        groupHits[group.id] = hits;
-        score += group.weight;
-        signals.push({
-          id: `text_${group.id}`,
-          severity: ['isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat', 'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit'].includes(group.id)
-            ? 'high'
-            : 'medium',
-          title: `${group.label} (${hits.slice(0, 2).join(', ')})`,
+        rawGroups.push(group.id);
+        rawGroupHits[group.id] = hits;
+        rawSignals.push({
+          groupId: group.id,
+          weight: group.weight,
+          signal: {
+            id: `text_${group.id}`,
+            severity: ['isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat', 'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit'].includes(group.id)
+              ? 'high'
+              : 'medium',
+            title: `${group.label} (${hits.slice(0, 2).join(', ')})`,
+          },
         });
       }
     }
 
     for (const rule of CHAT_SHORTHAND_RULES) {
-      if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(rule.groupId)) continue;
-      if (matchedGroups.includes(rule.groupId)) continue;
-      if (rule.regex.test(deobfFolded) || rule.regex.test(deobfRaw) || rule.regex.test(folded)) {
-        matchedGroups.push(rule.groupId);
-        groupHits[rule.groupId] = [rule.tag];
-        score += rule.weight;
-        signals.push({
-          id: `text_${rule.groupId}_shorthand`,
-          severity: rule.severity,
-          title: `${rule.label} (${rule.tag})`,
+      if (rawGroups.includes(rule.groupId)) continue;
+      if (rule.regex.test(deobfClean) || rule.regex.test(deobfRaw) || rule.regex.test(foldedClean)) {
+        rawGroups.push(rule.groupId);
+        rawGroupHits[rule.groupId] = [rule.tag];
+        rawSignals.push({
+          groupId: rule.groupId,
+          weight: rule.weight,
+          signal: {
+            id: `text_${rule.groupId}_shorthand`,
+            severity: rule.severity,
+            title: `${rule.label} (${rule.tag})`,
+          },
         });
       }
+    }
+
+    const matchedGroups = [];
+    const groupHits = {};
+    const signals = [];
+    let score = 0;
+    for (const item of rawSignals) {
+      if (semanticOnly && !SEMANTIC_ONLY_EXPLICIT_GROUPS.has(item.groupId)) {
+        continue;
+      }
+      matchedGroups.push(item.groupId);
+      groupHits[item.groupId] = rawGroupHits[item.groupId];
+      score += item.weight;
+      signals.push(item.signal);
     }
 
     const mildIsolationOnly =
@@ -1197,6 +1232,12 @@
         title: 'Dấu hiệu mạo danh công an / viện kiểm sát đe dọa rửa tiền hoặc ép chứng minh tài chính',
         regex: /(?:(?:lien quan.{0,22}(?:rua tien|ma tuy|duong day|chuyen an)|lenh bat|vien kiem sat).{0,45}(?:chung minh tai chinh|chung minh vo toi|chuyen tien|phong rieng|mo zoom|khong duoc tat cam)|(?:vao phong rieng|mo zoom|khong duoc tat cam).{0,55}(?:bo cong an|cong an|vien kiem sat|dieu tra|chuyen an))/,
       },
+      {
+        id: 'fake_prize_transfer',
+        weight: 52,
+        title: 'Dấu hiệu lừa chuyển tiền / đóng phí để nhận thưởng hoặc nhận quà',
+        regex: FAKE_PRIZE_TRANSFER_RE,
+      },
     ];
     for (const rule of EXPLICIT_CHAT_SCAM_RULES) {
       if (rule.regex.test(deobfFolded)) {
@@ -1245,6 +1286,14 @@
     }
 
     // Siết ngưỡng AI đơn lẻ cho câu chat ngắn (< 10 từ hoặc < 45 ký tự) khi chưa khớp luật hành vi rõ ràng
+    // Cho phép AI BGE-M3 đánh giá câu ngắn khi có ít nhất 1 dấu hiệu từ vựng thuộc 10 nhóm hành vi / chửi thề (nhưng không tự gán nhãn text_ với nhóm nhẹ đơn lẻ)
+    const hasShortSemanticEvidence =
+      matchedGroups.length > 0 ||
+      rawGroups.length > 0 ||
+      /(?:^|\s)(?:me may|dm|dkm|vkl|clmm?)(?=$|\s|[?!.,:;])/.test(foldedClean) ||
+      (hasDiacritics && /\bmẹ mày\b/i.test(lowerRaw));
+
+    const semWordCount = foldedClean ? foldedClean.split(' ').length : 0;
     const wordCount = folded ? folded.split(' ').length : 0;
     const allowAiOnly = matchedGroups.length > 0 || (wordCount >= 10 && folded.length >= 45);
     const highSeverityGroups = new Set([
@@ -1281,7 +1330,7 @@
     // Tầng 1B: AI Ngữ nghĩa BGE-M3 rút gọn INT8 (dùng chính trên đoạn chat & kết hợp trên trang web)
     let aiSemantic = null;
     const sem = !opts.disableSemantic && !isBenignSecurityWarning ? root.AntiScamSemanticAi : null;
-    const semInput = String(rawText || '').replace(ZERO_WIDTH_RE, '');
+    const semInput = semCleanRaw;
     const isBareUrlText = /^https?:\/\/\S+$/i.test(semInput.trim());
     const skipProperNameSem =
       semanticOnly &&
@@ -1289,20 +1338,25 @@
       isLikelyProperName(semInput) &&
       !BEHAVIOR_GROUPS.some((g) => g.patterns.some((pat) => matchesPattern(pat)));
     const minSemChars = semanticOnly ? 5 : 12;
-    if (!isBareUrlText && !skipProperNameSem && sem && typeof sem.isReady === 'function' && sem.isReady() && typeof sem.predict === 'function' && folded.length >= minSemChars) {
+    if (!isBareUrlText && !skipProperNameSem && sem && typeof sem.isReady === 'function' && sem.isReady() && typeof sem.predict === 'function' && foldedClean.length >= minSemChars) {
       const computeSemPts = (pred) => {
         if (!pred || pred.label === 'safe') return 0;
         const rp = pred.riskProb != null ? pred.riskProb : Math.max(0, 1 - ((pred.probs && pred.probs.safe) || 0));
         if (isLegalNewsContext && (pred.label === 'gambling_illegal' || pred.label === 'scam')) return 0;
         if (semanticOnly) {
-          const isVeryShort = wordCount <= 5 || folded.length < 22;
-          const okTokens = pred.tokenHits >= 3 || (pred.tokenHits >= 2 && pred.confidence >= 0.9 && rp >= 0.92);
-          if (!okTokens || folded.length < 5) return 0;
+          const isVeryShort = semWordCount <= 5 || foldedClean.length < 22;
+          // Chặn ảo giác câu ngắn (< 7 từ hoặc < 32 ký tự): bắt buộc có tối thiểu 1 dấu hiệu hành vi/chửi thề nền
+          if ((semWordCount < 7 || foldedClean.length < 32) && !hasShortSemanticEvidence) return 0;
+          const okTokens =
+            pred.tokenHits >= 3 ||
+            (hasShortSemanticEvidence && pred.tokenHits >= 2 && pred.confidence >= 0.68 && rp >= 0.75);
+          if (!okTokens || foldedClean.length < 5) return 0;
           if (pred.confidence >= 0.85 && rp >= 0.9) return 62;
           if (
             (!isVeryShort && pred.confidence >= 0.77 && rp >= 0.83) ||
             (isVeryShort && pred.confidence >= 0.85 && rp >= 0.87) ||
-            (!isVeryShort && pred.confidence >= 0.68 && rp >= 0.95 && pred.tokenHits >= 5)
+            (hasShortSemanticEvidence && pred.confidence >= 0.68 && rp >= 0.75) ||
+            (!isVeryShort && pred.confidence >= 0.60 && rp >= 0.78 && pred.tokenHits >= 12)
           ) {
             return 42;
           }
