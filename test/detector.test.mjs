@@ -1278,3 +1278,34 @@ test('TC-1.46: Khử triệt để báo nhầm tiêu đề giờ chat ("Hoàng 1
     assert.notEqual(res.level, 'safe');
   }
 });
+
+test('TC-1.47: Bắt trọn vẹn toàn bộ các ca kiểm thử trong kịch bản demo và giữ an toàn hội thoại sạch', () => {
+  const demoThreats = [
+    'nạp 100k nhận 200k',
+    'nạp tiền đi chơi tx 1 tí thôi',
+    'tối làm tí k.e.o tx k, nạp 100k nhận 200k',
+    'tối làm tí k.e.o tx k',
+    'cộ đá đi',
+    'shipper đây, ck trước 25k nhận hàng',
+    'chat sét k em',
+    'nạp 50k tặng 100k',
+    'nạp 100k ăn 200k',
+    'công an gọi yêu cầu chuyển tiền giữ bí mật',
+    'cài VNeID bằng file apk',
+    'chụp gửi anh đi đừng nói với ai',
+  ];
+  for (const threat of demoThreats) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: threat, semanticOnly: true });
+    assert.ok(res.score >= 42, `Expected demo threat "${threat}" >= 42, got ${res.score} (${res.signals.map((s) => s.id).join(', ')})`);
+    assert.notEqual(res.level, 'safe');
+  }
+
+  for (const safeLine of [
+    'Đóng quỹ lớp 50k',
+    'nạp 100k điện thoại',
+    'Công an khuyến cáo tuyệt đối không chuyển tiền khi bị đe dọa',
+  ]) {
+    const res = detector.evaluate({ url: 'https://chat.zalo.me/', text: safeLine, semanticOnly: true });
+    assert.equal(res.level, 'safe', `Expected safe for "${safeLine}", got ${res.score}`);
+  }
+});

@@ -485,6 +485,10 @@
     /(?:\s*[—·•-]\s*|\s+)(?:(?:hôm nay|hôm qua|today|yesterday)\s+(?:lúc|at)\s+)?(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\s+)?\d{1,2}:\d{2}(?::\d{2})?(?:\s*(?:sa|ch|am|pm))?$/iu;
   const FAKE_PRIZE_TRANSFER_RE =
     /(?:chuyen\s+tien|ck|nop\s+tien|dong\s+phi).{0,24}(?:nhan\s+thuong|trung\s+thuong|nhan\s+qua)/;
+  const FAKE_DEPOSIT_BONUS_RE =
+    /\bnap\s+(?:tien\s+|the\s+)?\d+\s*(?:k|nghin|ngan|tr|trieu|d|vnd)?\s*(?:nhan|tang|an|lay|rut|duoc|len|x\s*[2-9]|gap\s+doi)\b/;
+  const OBFUSCATED_GAMBLING_RE =
+    /(?:^|\s)(?:keo\s*(?:tx|tai\s*xiu|bong|thom|xien|nha\s*cai)|tai\s*xiu|ca\s*do|ca\s*cuoc|no\s*hu|xoc\s*dia|lo\s*de)(?=$|\s|[?!.,:;])/;
 
   function normalizeHomoglyphs(label) {
     return label
@@ -1230,7 +1234,7 @@
         id: 'fake_police_scam',
         weight: 62,
         title: 'Dấu hiệu mạo danh công an / viện kiểm sát đe dọa rửa tiền hoặc ép chứng minh tài chính',
-        regex: /(?:(?:lien quan.{0,22}(?:rua tien|ma tuy|duong day|chuyen an)|lenh bat|vien kiem sat).{0,45}(?:chung minh tai chinh|chung minh vo toi|chuyen tien|phong rieng|mo zoom|khong duoc tat cam)|(?:vao phong rieng|mo zoom|khong duoc tat cam).{0,55}(?:bo cong an|cong an|vien kiem sat|dieu tra|chuyen an))/,
+        regex: /(?:(?:lien quan.{0,22}(?:rua tien|ma tuy|duong day|chuyen an)|lenh bat|vien kiem sat).{0,45}(?:chung minh tai chinh|chung minh vo toi|chuyen tien|phong rieng|mo zoom|khong duoc tat cam)|(?:vao phong rieng|mo zoom|khong duoc tat cam).{0,55}(?:bo cong an|cong an|vien kiem sat|dieu tra|chuyen an)|(?:bo cong an|cong an|vien kiem sat|canh sat).{0,45}(?:chuyen tien|chuyen khoan|nop tien|gui ma otp|stk).{0,40}(?:giu bi mat|dung noi|khong duoc noi|phong rieng|mo zoom)|(?:giu bi mat|dung noi|khong duoc noi).{0,40}(?:bo cong an|cong an|vien kiem sat|canh sat).{0,45}(?:chuyen tien|chuyen khoan|nop tien|ma otp))/,
       },
       {
         id: 'fake_prize_transfer',
@@ -1238,14 +1242,33 @@
         title: 'Dấu hiệu lừa chuyển tiền / đóng phí để nhận thưởng hoặc nhận quà',
         regex: FAKE_PRIZE_TRANSFER_RE,
       },
+      {
+        id: 'fake_deposit_bonus',
+        groups: ['gambling_illegal'],
+        weight: 48,
+        title: 'Dấu hiệu dụ dỗ nạp tiền nhận thưởng / nhân đôi (cá độ hoặc lừa đảo)',
+        regex: FAKE_DEPOSIT_BONUS_RE,
+      },
     ];
     for (const rule of EXPLICIT_CHAT_SCAM_RULES) {
       if (rule.regex.test(deobfFolded)) {
-        if (!matchedGroups.includes('impersonation')) matchedGroups.push('impersonation');
-        if (!matchedGroups.includes('credential_or_money')) matchedGroups.push('credential_or_money');
+        for (const g of rule.groups || ['impersonation', 'credential_or_money']) {
+          if (!matchedGroups.includes(g)) matchedGroups.push(g);
+          if (!rawGroups.includes(g)) rawGroups.push(g);
+        }
         score += rule.weight;
         signals.push({ id: rule.id, severity: 'high', title: rule.title });
       }
+    }
+    if (deobfRaw !== lowerRaw.trim() && OBFUSCATED_GAMBLING_RE.test(deobfClean)) {
+      if (!matchedGroups.includes('gambling_illegal')) matchedGroups.push('gambling_illegal');
+      if (!rawGroups.includes('gambling_illegal')) rawGroups.push('gambling_illegal');
+      score += 52;
+      signals.push({
+        id: 'obfuscated_gambling',
+        severity: 'high',
+        title: 'Phát hiện từ khóa cá độ / tài xỉu cố tình chèn ký tự ẩn để né bộ lọc',
+      });
     }
 
     for (const hit of detectVietnameseSpoonerism(rawText)) {
@@ -1330,7 +1353,16 @@
     // Tầng 1B: AI Ngữ nghĩa BGE-M3 rút gọn INT8 (dùng chính trên đoạn chat & kết hợp trên trang web)
     let aiSemantic = null;
     const sem = !opts.disableSemantic && !isBenignSecurityWarning ? root.AntiScamSemanticAi : null;
-    const semInput = semCleanRaw;
+    let semInput = semCleanRaw;
+    if (semanticOnly && rawGroups.includes('gambling_illegal')) {
+      const semDeobf = deobfuscateChatText(semCleanRaw)
+        .replace(/\bkeo\b/gi, 'kèo')
+        .replace(/\btx\b/gi, 'tài xỉu')
+        .replace(/\bcd\b/gi, 'cá độ');
+      if (semDeobf && semDeobf !== semInput) {
+        semInput = semDeobf;
+      }
+    }
     const isBareUrlText = /^https?:\/\/\S+$/i.test(semInput.trim());
     const skipProperNameSem =
       semanticOnly &&
