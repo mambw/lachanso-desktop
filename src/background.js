@@ -455,20 +455,24 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         !result.isSearchEngine &&
         !isChatUrl(msg.url) &&
         !isSearchEngineUrl(msg.url) &&
-        result.level === 'high' &&
-        result.score >= 60
+        ((result.level === 'high' && result.score >= 55) ||
+          (result.score >= 50 && (result.matchedGroups || []).includes('adult_nsfw')))
       ) {
+        const blockScore = Math.max(result.score, 55);
+        const blockLabel = (result.matchedGroups || []).includes('adult_nsfw')
+          ? 'Nguy hiểm cao — Ấn phẩm / Web đồi trụy (18+)'
+          : result.levelLabel;
         const reasons = (result.signals || []).map((s) => s.title).filter(Boolean);
         knownFlaggedHosts.set(bare, {
-          score: result.score,
-          levelLabel: result.levelLabel,
+          score: blockScore,
+          levelLabel: blockLabel,
           reasons,
           expiresAt: Date.now() + FLAGGED_HOST_TTL_MS,
         });
         blockedRedirect = triggerInterstitialRedirect(tabId, msg.url, {
           hostname: host,
-          score: result.score,
-          levelLabel: result.levelLabel,
+          score: blockScore,
+          levelLabel: blockLabel,
           reasons,
         });
       }

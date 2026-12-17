@@ -734,7 +734,8 @@
       /(^|[./_-])(ca-?do|ca-?cuoc|nha-?cai|tai-?xiu|no-?hu|xoc-?dia|lo-?de|kubet|8xbet|jun88|hi88|new88|shbet|f8bet|789bet|fb88|fun88|w88|m88|vn88|1xbet|bet365|soccerbetstats|soccerbet|betstats|sportbet|footballbet|sunwin|go88|rikvip|hitclub|bet88|sbobet|188bet|vsbet|okvip|ae888|sv388|qh88|ku11|mu88|mb66|qq88|uu88|soc88|five88|uk88|ta88|da88|debet|sin88|red88|may88|lucky88|bong88|viva88|mibet|zbet|fabet|lode88|sodo66|casino|betting|sportsbook|gambling)([./_-]|$)/.test(decodedPath) ||
       /(cadobongda|cacuocbongda|cacuocthethao|soikeo|keonhacai|nhacaiuytin|taixiu|xocdia|nohu|gamebai|danhbai|lodeonline|cado\d+|cuoc\d+)/.test(decodedPath);
     const hasAdultSlug =
-      /(^|[./_-])(vlxx|xvideos|xnxx|pornhub|xhamster|redtube|youporn|spankbang|javhd|javfull|javfree|phim-?sex|sex-?viet|web-?sex|clip-?sex|clip-?18|clip-?nong|phim-?18|phim-?nguoi-?lon|phim-?cap-?3|truyen-?sex|truyen-?nguoi-?lon|hentai|rule34|nhentai|thiendia|rphang|heovl|gai-?goi|anh-?nong|onlyfans-?leak|porn|xxx|nsfw|adult-?video|stripchat|chaturbate)([./_-]|$)/.test(decodedPath);
+      /(^|[./_-])(vlxx|xvideos|xnxx|pornhub|xhamster|redtube|youporn|spankbang|javhd|javfull|javfree|missav|supjav|jable|avgle|phim-?sex|sex-?viet|web-?sex|clip-?sex|truyen-?sex|phim-?18|clip-?18|xem-?18|truyen-?18|anh-?18|phe-?18|sextop|heovl|phimheo|gaigu|checkerviet|thiendia|rphang|nhentai|hentaivn|hentai|stripchat|chaturbate|brazzers|onlyfans-?leak|phim-?nguoi-?lon|truyen-?nguoi-?lon|phim-?cap-?3|18-?plus|18-?cong|web-?doi-?truy|an-?pham-?doi-?truy|adult-?video)/.test(decodedPath) ||
+      /(^|[./_-])(clip-?nong|anh-?nong|gai-?goi|rule34|porn|xxx|nsfw)([./_-]|$)/.test(decodedPath);
     const hasAdultSafeSlug =
       /(giao-?duc-?gioi-?tinh|suc-?khoe-?sinh-?san|phong-?chong-?xam-?hai|van-?hoa-?pham-?doi-?truy)/.test(decodedPath);
     const hasEduGovPromoSlug =
@@ -993,7 +994,7 @@
     const combinedFolded = foldVietnamese(cueScope).replace(/[-_/+]+/g, ' ');
     const gamblingStrict = /(soi keo|vao keo|chot keo|keo bong da|ty le keo|app ca do|web ca do|keo nha cai|keo chau a|trang ca do|trang ca cuoc|trang web ca cuoc|ca do bong da|ca cuoc bong da|ca cuoc the thao|tai xiu|no hu|xoc dia|lo de|danh de|da ga|ban ca|danh bai|game bai|cadobongda|cacuocbongda|cacuocthethao|keonhacai|nhacaiuytin|taixiu|xocdia|nohu|lodeonline|kubet|8xbet|jun88|hi88|shbet|f8bet|789bet|fb88|fun88|sunwin|go88|rikvip|bet365|1xbet|vn88|sbobet|188bet|hitclub|rik88|vsbet|okvip|ae888|sv388|qh88|ku11|mu88|mb66|qq88|uu88|soc88|five88|uk88|ta88|da88|debet|sin88|red88|may88|lucky88|bong88|viva88|mibet|zbet|fabet|lode88|sodo66)/.test(combinedFolded)
       || (hasDiac ? /(cá độ|cá cược|nhà cái)/.test(combinedRaw.replace(/[-_/+]+/g, ' ')) : /\b(ca do|ca cuoc|nha cai)\b/.test(combinedFolded));
-    const adultStrict = /(phim sex|web sex|clip sex|clip nong|clip 18\+|phim 18\+|phim nguoi lon|phim cap 3|truyen sex|truyen nguoi lon|anh nong|link full khong che|gai goi|vlxx|xvideos|xnxx|pornhub|xhamster|javhd|javfull|nhentai|hentai|thiendia|rphang|heovl|web doi truy|an pham doi truy)/.test(combinedFolded);
+    const adultStrict = /(phim sex|web sex|clip sex|clip nong|anh nong|truyen sex|truyen nguoi lon|phim nguoi lon|phim cap 3|link full khong che|gai goi|(?:phim|clip|truyen|anh|xem|link|web)\s*18(?:\s*plus|\s*cong|\b)|18\s*plus|vlxx|xvideos|xnxx|pornhub|xhamster|redtube|youporn|spankbang|javhd|javfull|javfree|missav|supjav|jable|avgle|phe18|sextop|heovl|phimheo|gaigu|checkerviet|thiendia|rphang|nhentai|hentaivn|hentai|stripchat|chaturbate|brazzers|web doi truy|an pham doi truy)/.test(combinedFolded);
     const officialAnchorClaim = /(cong dich vu cong|dich vu cong quoc gia|vneid|tong cuc thue|etax mobile|bao hiem xa hoi|vssid|vietcombank|vcb digibank|bidv smartbanking|mb bank)/.test(combinedFolded);
     const officialActionCue = /(dang nhap|xac minh|cap nhat|tai app|tai apk|nhan ho tro|tra cuu phat nguoi)/.test(combinedFolded);
     const fullContextFolded = foldVietnamese(`${visibleText} ${ctxText} ${decodedHref}`).replace(/[-_/+]+/g, ' ');
@@ -1014,7 +1015,7 @@
     }
 
     if (!isEduOrGov && adultStrict && !urlRes.trustedBrand && !isEnforcementNews && !isAdultSafeEdu && host) {
-      score += 52;
+      score += 58;
       reasons.push(`Liên kết (${host}) chứa nội dung hoặc ấn phẩm đồi trụy (18+)`);
     }
 

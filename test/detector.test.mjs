@@ -1309,3 +1309,24 @@ test('TC-1.47: Bắt trọn vẹn toàn bộ các ca kiểm thử trong kịch b
     assert.equal(res.level, 'safe', `Expected safe for "${safeLine}", got ${res.score}`);
   }
 });
+
+test('TC-1.48: Chặn triệt để link và tên miền 18+ khi điều hướng, giữ an toàn bài giáo dục giới tính', () => {
+  const badUrls = [
+    'https://phim18hd.com/xem-phim',
+    'https://phim-18-plus.net/phim-18+',
+    'https://vlxx1.tv/',
+    'https://phe18.com/',
+    'https://sextop1.vip/',
+    'https://missav.ws/',
+    'https://example-stream.com/phim-18-cong',
+    'https://example-stream.com/phim%2018%2B',
+  ];
+  for (const url of badUrls) {
+    const res = detector.checkNavigationUrl(url);
+    assert.equal(res.block, true, `Expected block=true for ${url}, got score=${res.score}`);
+    assert.ok(res.score >= 55, `Expected score >= 55 for ${url}, got ${res.score}`);
+  }
+
+  const safeEdu = detector.checkNavigationUrl('https://vnexpress.net/giao-duc-gioi-tinh-cho-hoc-sinh-123456.html');
+  assert.equal(safeEdu.block, false);
+});
