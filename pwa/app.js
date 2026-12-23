@@ -12,7 +12,7 @@
     globalThis.AntiScamSemanticAi.init('../src/').then(() => {
       const sub = document.querySelector('.mobile-header__sub');
       if (sub && globalThis.AntiScamSemanticAi.isReady()) {
-        sub.textContent = 'THPT Trần Kỳ Phong · BGE-M3 + Naive Bayes';
+        sub.textContent = 'Xử lý tại thiết bị · BGE-M3 + Naive Bayes';
       }
     }).catch(() => {});
   }

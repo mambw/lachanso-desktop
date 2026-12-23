@@ -906,7 +906,7 @@ test('TC-1.37: Chống báo nhầm Google Account, Google Search trang chủ (#s
     'https://accounts.google.com/signin',
     'https://docs.google.com/document/u/0/',
     'https://pbgdpl.camau.gov.vn/tin-tuc',
-    'https://thpttrankyphong.edu.vn/thong-bao',
+    'https://truonghoc.edu.vn/thong-bao',
   ]) {
     const res = detector.evaluate({
       url: officialUrl,
@@ -1246,7 +1246,7 @@ test('TC-1.46: Khử triệt để báo nhầm tiêu đề giờ chat ("Hoàng 1
     'Mambow_ 11:40 SA',
     'Carl-bot APP 27/09/2026 11:44 CH',
     'Đức Anh — Hôm nay lúc 14:30',
-    'Lê Tấn Chương · 2 phút trước',
+    'Nguyễn Văn A · 2 phút trước',
     '13 Tháng Mười Hai 2026',
     'Mambow_ đã gửi 1 ảnh',
     'Hoàng đã phản hồi tin nhắn của bạn',
