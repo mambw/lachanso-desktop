@@ -1031,6 +1031,15 @@
       ? `${safeContact}: <strong>${safePhone}</strong>`
       : `${safeContact} · <strong>113</strong> / <strong>111</strong>`;
 
+    const xaiArr = Array.isArray(result.xaiTokens) ? result.xaiTokens.slice(0, 4) : [];
+    const xaiHtml = xaiArr.length > 0
+      ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;">${xaiArr.map((t) => `<span style="padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(147,197,253,0.35);">${escapeHtml(t.token)} ${Math.round((t.score || 0) * 100)}%</span>`).join('')}</div>`
+      : '';
+    const kc = result.killChain;
+    const kcHtml = kc && kc.active && Array.isArray(kc.stageLabels) && kc.stageLabels.length >= 2
+      ? `<div style="margin:0 0 6px;padding:4px 7px;border-radius:6px;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.4);font-size:10.5px;color:#fecaca;font-weight:700;">⛓ ${escapeHtml(kc.stageLabels.join(' → '))} (+${kc.escalationBonus || 0})</div>`
+      : '';
+
     const bannerHtml = `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;">
         <div style="display:flex;align-items:center;gap:7px;font-weight:700;font-size:12.5px;color:#fff;min-width:0;">
@@ -1043,6 +1052,8 @@
         </div>
       </div>
       ${snippetHtml}
+      ${kcHtml}
+      ${xaiHtml}
       <ul style="margin:0 0 7px 16px;padding:0;font-size:11.5px;color:#e2e8f0;">${topSignals}</ul>
       <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);padding:5px 8px;border-radius:7px;font-size:11px;color:#f1f5f9;margin-bottom:8px;">
         <strong>Không gửi OTP / tiền.</strong> Xác minh: ${contactText}
@@ -1077,6 +1088,16 @@
           mk('div', 'font-size:11px;color:#fde68a;margin:0 0 6px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,0.06);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;', `Đoạn cảnh báo: “${result.matchedSnippet}”`),
           { title: String(result.matchedSnippet) }
         ));
+      }
+      if (kc && kc.active && Array.isArray(kc.stageLabels) && kc.stageLabels.length >= 2) {
+        children.push(mk('div', 'margin:0 0 6px;padding:4px 7px;border-radius:6px;background:rgba(239,68,68,0.18);border:1px solid rgba(248,113,113,0.4);font-size:10.5px;color:#fecaca;font-weight:700;', `⛓ ${kc.stageLabels.join(' → ')} (+${kc.escalationBonus || 0})`));
+      }
+      if (xaiArr.length > 0) {
+        const xRow = mk('div', 'display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px;');
+        for (const t of xaiArr) {
+          xRow.appendChild(mk('span', 'padding:1px 6px;border-radius:999px;font-size:10px;font-weight:700;background:rgba(59,130,246,0.22);color:#bfdbfe;border:1px solid rgba(147,197,253,0.35);', `${t.token} ${Math.round((t.score || 0) * 100)}%`));
+        }
+        children.push(xRow);
       }
       const ul = mk('ul', 'margin:0 0 7px 16px;padding:0;font-size:11.5px;color:#e2e8f0;');
       for (const s of uniqueSignals.slice(0, 2)) ul.appendChild(mk('li', 'margin-bottom:2px;', s.title));
@@ -1932,6 +1953,7 @@
           text: txt,
           hasSensitiveForm: sensitiveForm,
           semanticOnly: true,
+          threadId: contextKey,
         });
         if (candRes.score >= 30 && candRes.level !== 'safe') {
           const reasons = (candRes.signals || []).map((s) => s && s.title).filter(Boolean).slice(0, 3);

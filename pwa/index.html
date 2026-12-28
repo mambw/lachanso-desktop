@@ -17,8 +17,8 @@
               <img src="../icons/logo.svg" class="brand-logo-app" alt="Lá Chắn Số" />
             </div>
             <div class="brand-stack">
-              <div class="brand-title">Lá Chắn Số</div>
-              <p class="mobile-header__sub">Xử lý tại thiết bị · AI 2 tầng Offline</p>
+              <div class="brand-title">Lá Chắn Số 2.0</div>
+              <p class="mobile-header__sub">AI Ngữ nghĩa LCS2 (2,50 MiB) · 100% Offline</p>
             </div>
           </div>
           <span class="live-pill"><span class="live-dot"></span>Sẵn sàng</span>
@@ -64,6 +64,14 @@
             <img id="m-preview" class="img-preview" alt="Ảnh xem trước" hidden />
             <div id="m-qr" class="muted helper-note" hidden></div>
 
+            <div class="kc-toggle-bar">
+              <label for="m-chk-kc">
+                <input id="m-chk-kc" type="checkbox" />
+                <span>Hội thoại nhiều lượt (Kill-Chain)</span>
+              </label>
+              <button id="m-btn-reset-kc" class="btn btn--compact" type="button">Đặt lại</button>
+            </div>
+
             <div class="btn-row">
               <button id="m-btn-local" class="btn btn--primary btn--grow" type="button">Kiểm tra ngay</button>
               <button id="m-btn-gemini" class="btn btn--grow" type="button">Hỏi Gemini AI</button>
@@ -108,7 +116,6 @@
       </div>
     </main>
 
-    <script src="../src/nb_model.js"></script>
     <script src="../src/semantic_ai.js"></script>
     <script src="../src/detector.js"></script>
     <script src="../src/ui_shared.js"></script>

@@ -3,7 +3,6 @@ const ASSETS = [
   './index.html',
   './app.js',
   '../src/styles.css',
-  '../src/nb_model.js',
   '../src/semantic_ai.js',
   '../src/semantic_vocab.json',
   '../src/semantic_model.bin',

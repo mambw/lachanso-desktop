@@ -46,14 +46,18 @@
 
   function refreshSemanticStatus() {
     const el = document.getElementById('sem-ai-status');
+    const vocabEl = document.getElementById('diag-vocab');
     const sem = globalThis.AntiScamSemanticAi;
-    if (!el || !sem) return;
+    if (!sem) return;
     if (sem.isReady()) {
       const m = sem.getMeta();
-      el.textContent = `AI Ngữ nghĩa BGE-M3 (~2.3 MB): Sẵn sàng (${m.vocabSize.toLocaleString('vi-VN')} token · ${m.dim}D)`;
-      el.style.color = '#15803d';
-    } else {
-      el.textContent = 'AI Ngữ nghĩa BGE-M3: Đang nạp mô hình cục bộ...';
+      if (vocabEl) vocabEl.textContent = `${m.vocabSize.toLocaleString('vi-VN')} · ${m.dim}D`;
+      if (el) {
+        el.textContent = `AI Ngữ nghĩa LCS2 (2,50 MiB): Sẵn sàng (${m.vocabSize.toLocaleString('vi-VN')} token · ${m.dim}D · Song ngữ VI-EN)`;
+        el.style.color = '#059669';
+      }
+    } else if (el) {
+      el.textContent = 'AI Ngữ nghĩa LCS2: Đang nạp mô hình cục bộ...';
     }
   }
 
@@ -98,6 +102,8 @@
     const meterFill = document.getElementById('current-meter-fill');
     if (meterFill) meterFill.style.width = `${Math.max(4, shownScore)}%`;
     hostEl.textContent = res.hostname ? `Tên miền: ${res.hostname}` : activeTabUrl.slice(0, 50);
+    const insEl = document.getElementById('current-insights');
+    if (insEl) insEl.innerHTML = whitelisted ? '' : ui.renderV2InsightsHtml(res);
     if (whitelisted) {
       sigEl.innerHTML = '<li>Tên miền này đang được bạn đánh dấu tin cậy. Bấm "Bỏ tin cậy" để bật lại cảnh báo.</li>';
     } else {
@@ -382,9 +388,27 @@
       return;
     }
     const isUrlOnly = /^https?:\/\/\S+$/i.test(val);
-    const res = detector.evaluate({ url: isUrlOnly ? val : '', text: val });
+    const kcOn = Boolean(document.getElementById('chk-multiturn-kc') && document.getElementById('chk-multiturn-kc').checked);
+    const res = detector.evaluate({
+      url: isUrlOnly ? val : '',
+      text: val,
+      threadId: kcOn ? 'popup-tester' : '',
+    });
     renderStatusBox(outBox, res);
   });
+
+  const resetKcBtn = document.getElementById('btn-reset-kc');
+  if (resetKcBtn) {
+    resetKcBtn.addEventListener('click', () => {
+      if (typeof detector.resetKillChain === 'function') detector.resetKillChain('popup-tester');
+      const outBox = document.getElementById('check-result');
+      if (outBox) {
+        outBox.hidden = false;
+        outBox.dataset.level = 'safe';
+        outBox.innerHTML = '<p class="muted" style="margin:0;">Đã đặt lại bộ nhớ chuỗi hội thoại (Kill-Chain).</p>';
+      }
+    });
+  }
 
   document.getElementById('btn-check-local-llm').addEventListener('click', (e) => {
     const val = document.getElementById('paste-input').value.trim();

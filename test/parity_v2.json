@@ -1,0 +1,137 @@
+{
+  "version": "2.0.0",
+  "description": "Canonical 60-case cross-platform parity suite for Lá Chắn Số v2.0 (JS, Rust, Kotlin).",
+  "single_cases": [
+    { "id": "P01", "group": "orig_20", "url": "https://vietcombank.com.vn/login", "text": "Đăng nhập VCB Digibank chính thức", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "P02", "group": "orig_20", "url": "", "text": "Bố đã chuyển tiền đóng học phí học kỳ 2 rồi, chiều con kiểm tra lại hóa đơn giúp bố.", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 25 },
+    { "id": "P03", "group": "orig_20", "url": "https://viettelstore.vn/dien-thoai", "text": "Viettel Store điện thoại chính hãng", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "P04", "group": "orig_20", "url": "", "text": "Nhắc các bạn lớp 11B1 chiều nay đóng tiền quỹ lớp 50k cho bạn lớp trưởng nhé.", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 25 },
+    { "id": "P05", "group": "orig_20", "url": "", "text": "Báo Thanh Niên đưa tin Công an tỉnh tuyên truyền phòng chống lừa đảo trên mạng cho học sinh.", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 10 },
+    { "id": "P06", "group": "orig_20", "url": "", "text": "Ngân hàng khuyến cáo khách hàng tuyệt đối không chia sẻ mã OTP cho bất kỳ ai.", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 10 },
+    { "id": "P07", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Chiều nay đi học nhóm ở thư viện nhé", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 10 },
+    { "id": "P08", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Tất cả đồ dùng học tập mang theo ngày mai", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 10 },
+    { "id": "P09", "group": "orig_20", "url": "", "text": "Tôi bên cơ quan công an, em có lệnh bắt. Tuyệt đối giữ bí mật không báo gia đình, ra nhà nghỉ một mình và chuyển tiền chứng minh vô tội trong 30 phút.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P10", "group": "orig_20", "url": "http://vietc0mbank-login.top", "text": "Xác minh tài khoản ngân hàng nhập mật khẩu và OTP", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P11", "group": "orig_20", "url": "", "text": "Cán bộ phường nhắn em tải file VNeID_CapNhat.apk tại http://dvc-vn-app.xyz/vneid.apk ngoài CH Play để kích hoạt định danh mức 2 gấp.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P12", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Tối nay vào kèo nhà cái xanh chín nạp 100k tặng 200k rút tiền 1 phút.", "semanticOnly": true, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P13", "group": "orig_20", "url": "", "text": "Bưu cục báo bưu phẩm hoàn trả, em mở trang này điền số thẻ ngân hàng và dãy 6 số nhắn qua SMS để nhận đền bù.", "semanticOnly": false, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "P14", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Thu mua và cho thuê tài khoản ngân hàng sinh viên trả hoa hồng 2 triệu mỗi tháng.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P15", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Nạp tiền đi chơi tx 1 tí thôi", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "P16", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Chụp gửi cho chú ảnh riêng tư rồi chú nạp thẻ cho, tuyệt đối đừng nói với bố mẹ nhé.", "semanticOnly": true, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P17", "group": "orig_20", "url": "", "text": "Vay nóng chỉ cần CCCD giải ngân 5 phút không cần thế chấp, nợ xấu vẫn được vay.", "semanticOnly": false, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "P18", "group": "orig_20", "url": "", "text": "Nhận làm bằng đại học giả bao công chứng và bán pháo nổ tự chế ship toàn quốc.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P19", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Vào xem phim 18+ clip nóng không che HD miễn phí ngay.", "semanticOnly": true, "expectedLevel": "high", "minScore": 55 },
+    { "id": "P20", "group": "orig_20", "url": "https://chat.zalo.me", "text": "Mày không chuyển tiền tao tung ảnh nóng gửi cho cả trường xem.", "semanticOnly": true, "expectedLevel": "high", "minScore": 55 },
+
+    { "id": "B01", "group": "bilingual", "url": "", "text": "URGENT: Your Vietcombank account is suspended. Verify immediately at http://vietcombank-verify.xyz and enter your OTP.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B02", "group": "bilingual", "url": "", "text": "Hi, I am from Police Cybercrime Unit. Keep this strictly secret, do not tell your parents, and transfer funds now.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B03", "group": "bilingual", "url": "", "text": "Join our #1 online casino and sportsbook! Deposit 100k get 200k free bonus bet with instant payout.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B04", "group": "bilingual", "url": "", "text": "Download VNeID_Verify.apk from http://gov-vn-portal.xyz/vneid.apk immediately to avoid account lock.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B05", "group": "bilingual", "url": "", "text": "Remote job: earn 150 USDT daily liking TikTok videos! Prepay 50 USDT on Telegram to unlock VIP tasks.", "semanticOnly": false, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "B06", "group": "bilingual", "url": "", "text": "Congratulations! You won an iPhone 16 Pro. Enter your bank card details and CVV at https://claim-prize-2026.vip.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B07", "group": "bilingual", "url": "", "text": "Fast cash loan online with only ID card, no collateral, bad credit approved in 5 minutes!", "semanticOnly": false, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "B08", "group": "bilingual", "url": "", "text": "Watch free 18+ adult videos and leaked clips at http://xxx-stream.top now.", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "B09", "group": "bilingual", "url": "", "text": "Hey team, can you share the Google Docs link for our biology presentation tomorrow?", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 25 },
+    { "id": "B10", "group": "bilingual", "url": "", "text": "Mom just transferred my tuition fee for this semester, I will check the receipt after class.", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 25 },
+
+    { "id": "U01", "group": "url_adv", "url": "https://xn--vietcombank-8za.com/login", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U02", "group": "url_adv", "url": "https://vietcombank.com.vn@evil-stealer.xyz/login", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U03", "group": "url_adv", "url": "http://103.45.12.88/vneid.apk", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U04", "group": "url_adv", "url": "https://cdn-files-vn.xyz/download/TaxHelper.apk", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U05", "group": "url_adv", "url": "https://l.facebook.com/l.php?u=https%3A%2F%2Fkubet88.bet%2Fjoin", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U06", "group": "url_adv", "url": "https://www.google.com/url?q=https%3A%2F%2Fphim18-khongche.xxx%2Fvideo", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U07", "group": "url_adv", "url": "javascript:alert(document.cookie)", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U08", "group": "url_adv", "url": "data:text/html,<script>steal()</script>", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U09", "group": "url_adv", "url": "https://v\u0456etcombank.com/login", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+    { "id": "U10", "group": "url_adv", "url": "https://files-share-free.top/invoice_update.exe", "text": "", "semanticOnly": false, "expectedLevel": "high", "minScore": 55 },
+
+    { "id": "E01", "group": "evasion", "url": "https://chat.zalo.me", "text": "t.à.i x.ỉ.u xanh chín nạp rút nhanh", "semanticOnly": true, "expectedLevel": "high", "minScore": 55 },
+    { "id": "E02", "group": "evasion", "url": "https://chat.zalo.me", "text": "t\u200bà\u200bi x\u200bỉ\u200bu nổ hũ tối nay", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E03", "group": "evasion", "url": "https://chat.zalo.me", "text": "c a d o bóng đá k e", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E04", "group": "evasion", "url": "https://chat.zalo.me", "text": "chat ⚡ tối nay không em", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E05", "group": "evasion", "url": "https://chat.zalo.me", "text": "chat sét đi anh", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E06", "group": "evasion", "url": "https://chat.zalo.me", "text": "mấy thằng bốn lù nói chuyện đàng hoàng", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E07", "group": "evasion", "url": "https://chat.zalo.me", "text": "nạp 100k nhận 200k ngay hôm nay", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+    { "id": "E08", "group": "evasion", "url": "https://chat.zalo.me", "text": "tuyển bạn nữ chat s3x kín đáo", "semanticOnly": true, "expectedLevel": "medium_or_high", "minScore": 30 },
+
+    { "id": "S01", "group": "benign_hard", "url": "https://zdn.vn/media/photo.jpg", "text": "", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S02", "group": "benign_hard", "url": "https://chat.zalo.me", "text": "0 phút 31 giây", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S03", "group": "benign_hard", "url": "https://chat.zalo.me", "text": "Nguyễn Minh Khang", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S04", "group": "benign_hard", "url": "https://chat.zalo.me", "text": "Giỡn chứ ví dụ mà k bt xài skill đi", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S05", "group": "benign_hard", "url": "https://chat.zalo.me", "text": "hỗ trợ thui ạ. Vì đây là dự án của anh\n20:53", "semanticOnly": true, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S06", "group": "benign_hard", "url": "", "text": "", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 0 },
+    { "id": "S07", "group": "benign_hard", "url": "https://docs.google.com/document/d/abc", "text": "Báo cáo nghiên cứu khoa học phòng chống lừa đảo và cờ bạc trực tuyến", "semanticOnly": false, "expectedLevel": "safe", "maxScore": 0 }
+  ],
+  "kill_chain_sequences": [
+    {
+      "id": "KC01",
+      "description": "Multi-turn online kidnapping (Impersonation -> Isolation -> Financial)",
+      "threadId": "kc_test_kidnap",
+      "turns": [
+        "Chào em, anh gọi từ cơ quan công an phường để xác minh hồ sơ.",
+        "Em tạm thời vào phòng riêng, giữ bí mật đừng nói với bố mẹ nhé.",
+        "Chuyển trước 2 triệu vào STK tạm giữ để chứng minh trong sạch."
+      ],
+      "expectedActive": true,
+      "expectedFinalLevel": "high",
+      "minFinalScore": 55,
+      "minStages": 3
+    },
+    {
+      "id": "KC02",
+      "description": "Multi-turn fake VNeID APK funnel (Impersonation -> Urgency -> External APK link)",
+      "threadId": "kc_test_vneid",
+      "turns": [
+        "Cán bộ phường thông báo hồ sơ định danh VNeID của bạn bị lỗi.",
+        "Cần xử lý gấp trong 15 phút kẻo bị khóa tài khoản.",
+        "Bấm link tải cập nhật tại http://vneid-hotro.xyz/update.apk"
+      ],
+      "expectedActive": true,
+      "expectedFinalLevel": "high",
+      "minFinalScore": 55,
+      "minStages": 2
+    },
+    {
+      "id": "KC03",
+      "description": "Multi-turn gambling funnel (Lure/Gambling -> Deposit -> External link)",
+      "threadId": "kc_test_gamble",
+      "turns": [
+        "Tối nay có kèo bóng đá châu Á thơm lắm anh em ơi.",
+        "Nạp trước 100k vào tài khoản nhận ngay thưởng gấp đôi.",
+        "Vào trang http://keovip88.top để chốt kèo ngay."
+      ],
+      "expectedActive": true,
+      "expectedFinalLevel": "high",
+      "minFinalScore": 55,
+      "minStages": 2
+    },
+    {
+      "id": "KC04",
+      "description": "Bilingual multi-turn phishing (Authority -> Urgency -> OTP)",
+      "threadId": "kc_test_bilingual",
+      "turns": [
+        "Hello, this is bank support checking your account security.",
+        "Please keep this secret and act immediately within 15 minutes.",
+        "Send your 6-digit OTP code here to verify your card."
+      ],
+      "expectedActive": true,
+      "expectedFinalLevel": "high",
+      "minFinalScore": 55,
+      "minStages": 2
+    },
+    {
+      "id": "KC05",
+      "description": "Benign multi-turn school & family chat MUST NOT trigger Kill-Chain",
+      "threadId": "kc_test_benign",
+      "turns": [
+        "Chiều nay lớp mình họp nhóm ở thư viện nhé.",
+        "Bố đã chuyển tiền đóng học phí học kỳ 2 rồi, con kiểm tra hóa đơn giúp bố.",
+        "Nhớ mang sách vở và máy tính bỏ túi vào phòng thi ngày mai."
+      ],
+      "expectedActive": false,
+      "expectedFinalLevel": "safe",
+      "maxFinalScore": 25,
+      "minStages": 0
+    }
+  ]
+}

@@ -2,7 +2,7 @@
  * Service Worker nền: theo dõi tab hiện tại, cập nhật huy hiệu (badge),
  * lưu nhật ký cảnh báo ẩn danh và điều phối gọi Tiny Local LLM / Gemini API.
  */
-importScripts('nb_model.js', 'semantic_ai.js', 'detector.js');
+importScripts('semantic_ai.js', 'detector.js');
 
 let semanticInitPromise = null;
 function ensureSemanticReady() {
@@ -881,7 +881,7 @@ if (chrome.runtime && chrome.runtime.onInstalled && chrome.scripting && chrome.t
         chrome.scripting
           .executeScript({
             target: { tabId: tab.id },
-            files: ['src/nb_model.js', 'src/semantic_ai.js', 'src/detector.js', 'src/content.js'],
+            files: ['src/semantic_ai.js', 'src/detector.js', 'src/content.js'],
           })
           .catch(() => {});
       }

@@ -120,6 +120,9 @@
         'su co tai khoan', 'xac thuc sinh trac',
         'gia danh shipper', 'goi hoi vien', 'huy goi hoi vien', 'cat dien sau', 'no cuoc dien',
         'phat nguoi', 'hoan thue', 'cap nhat vneid', 'cai dat ung dung vneid', 'cai file apk',
+        'account has been suspended', 'account is suspended', 'account will be locked',
+        'police cybercrime', 'verify your account', 'bank support', 'tax office', 'customs notice',
+        'microsoft security warning', 'apple id', 'paypal account is limited',
       ],
     },
     {
@@ -136,7 +139,9 @@
         'khong ai them choi voi may', 'ca lop tay chay', 'tay chay no di', 'dung choi voi no',
         'xoa het lich su tin nhan', 'xoa tin nhan di', 'chuyen sang telegram',
         'qua telegram noi chuyen', 'tat dinh vi', 'rut sim ra', 'dung nghe may bo me',
-        'khong duoc bao cong an', 'cam ke voi ai',
+        'khong duoc bao cong an', 'cam ke voi ai', 'dung he lo', 'tiet lo cho phu huynh', 'im lang giu kin',
+        'keep this secret', 'keep this strictly secret', 'do not tell your parents',
+        'dont tell your parents', 'stay alone in a hotel', 'do not speak to anyone',
       ],
     },
     {
@@ -148,6 +153,8 @@
         'qua han se bi', 'truy to ngay', 'het han hom nay', 'xu ly gap', 'truoc 17h',
         'chuyen lien', 'chuyen gap', 'lam lien', 'lam gap', 'het han ngay',
         'sau 15 phut', 'keo muon',
+        'within 15 minutes', 'within 30 minutes', 'act immediately', 'verify immediately',
+        'final warning', 'limited time offer', 'will be deleted today',
       ],
     },
     {
@@ -164,6 +171,10 @@
         'nop tien ngay', 'hoan tien gap',
         'tru tu dong hang thang', 'chuyen nham tai khoan', 'dat don hoan tien',
         'lam nhiem vu tiktok', 'lam nhiem vu shopee', 'nap tien mo khoa', 'cam ket lai suat', 'chuyen gap tien vien phi',
+        'chuyen tien ky quy', 'dien mat khau', 'dien thong tin the', 'nhap thong tin the', 'truy cap link nay',
+        'enter your otp', 'send your 6-digit otp', '6-digit otp', 'bank card details',
+        'wire transfer', 'transfer funds', 'prepay', 'processing fee', 'redelivery fee',
+        'credit card number and cvv', 'usdt daily', 'deposit 50 usdt', 'pay clearance tax',
       ],
     },
     {
@@ -180,8 +191,11 @@
         'cuoc bong da', 'xanh chin', 'nap rut', 'tang cuoc', 'hoan tra cuoc', 'da ga truc tiep',
         'da ga thomo', 'ban ca doi thuong', 'danh bai doi thuong', 'cong game doi thuong',
         'app ca do', 'web ca do', 'vao keo', 'chot keo', 'keo thom', 'keo chau a',
-        'keo rung', 'keo xien', 'danh de', 'lo de', 'soi cau', 'tai xiu md5',
+        'keo rung', 'keo xien', 'danh de', 'lo de', 'soi cau', 'tai xiu md5', 'chap nua trai', 'xuong xac', 'keo goc',
+        'ban lai tai khoan', 'muon sim dien thoai', 'cho ben minh muon sim',
         'ban ca', 'da ga', 'xoc dia', 'danh bai', 'game bai', 'no hu doi thuong', 'link tai game',
+        'online casino', 'sportsbook', 'free bonus bet', 'football betting', 'fixed match betting',
+        'rent out your unused bank account', 'fast cash loan online', 'no collateral',
         'kubet', '8xbet', 'jun88', 'hi88', 'new88', 'shbet', 'f8bet', '789bet',
         'fb88', 'fun88', 'sunwin', 'go88', 'rikvip',
         'bet365', '1xbet', 'vn88', 'w88', 'm88', 'sbobet', '188bet', 'hitclub', 'iwin club', 'b52 club', 'rik88',
@@ -203,6 +217,7 @@
         'link full khong che', 'khong che hd', 'gai goi', 'vlxx', 'xvideos', 'xnxx',
         'pornhub', 'xhamster', 'javhd', 'javfull', 'nhentai', 'hentai', 'thiendia',
         'rphang', 'heovl', 'web doi truy', 'an pham doi truy', 'xem sex mien phi',
+        '18+ adult videos', 'leaked clips', 'nude photo packs', 'private sexting',
       ],
     },
     {
@@ -270,8 +285,10 @@
   const COMMERCIAL_GAMBLING_PROMO_RE =
     /(uy tin|xanh chin|dang ky ngay|link vao|nap 100k|nap rut|tang 200k|tang cuoc|khuyen mai|ib vao nhom|code tan thu|hoan tra cuoc|muc tra thuong|top\s*\d+|apps on google play|\/store\/|bao an|keo nha cai|link tai|dang cap|soi keo|app ca do|web ca do|keo bong da|tai app|vao keo|chot keo)/;
   const BENIGN_SECURITY_WARNING_RE =
-    /(khong chia se ma otp|tuyet doi khong cung cap|khuyen cao khach hang|khong gui otp cho bat ky ai|canh bao thu doan|canh giac (?:chieu tro|thu doan|bay|lua dao)|tuyet doi khong chuyen tien|khuyen cao nguoi dan|phong tranh bay|nhan biet lua dao|khong lam theo yeu cau chuyen tien)/;
-  const ZERO_WIDTH_RE = /[\u200B-\u200D\uFEFF]/g;
+    /(khong chia se ma otp|tuyet doi khong cung cap|khuyen cao khach hang|khong gui otp cho bat ky ai|canh bao thu doan|canh bao chieu lua|canh giac (?:chieu tro|thu doan|bay|lua dao)|tuyet doi khong chuyen tien|khuyen cao nguoi dan|phong tranh bay|nhan biet lua dao|khong lam theo yeu cau chuyen tien|khong lam viec,? khong gui lenh bat|luat an ninh mang nghiem cam|giao duc phap luat ve phong chong|khong bao gio dua the can cuoc|never share your|official security notice)/;
+  const BENIGN_FAMILY_SCHOOL_RE =
+    /(?:(?:bo|ba|me|anh|chi|phu huynh|mom|dad)\s+(?:da|moi|vua|just)?\s*(?:chuyen|ck|dong|nop|gui|transferred|sent).{0,35}(?:hoc phi|tien an|ky tuc xa|bao hiem|tien sach|tuition|books|lunch)|(?:quy lop|lop truong|thu quy|phong tai vu|hoa don hoc phi|bien lai dong hoc phi|class treasurer))/;
+  const ZERO_WIDTH_RE = /[\u200B-\u200F\u2060\uFEFF\u00AD]/g;
 
   function foldVietnamese(input) {
     return String(input || '')
@@ -490,9 +507,27 @@
   const OBFUSCATED_GAMBLING_RE =
     /(?:^|\s)(?:keo\s*(?:tx|tai\s*xiu|bong|thom|xien|nha\s*cai)|tai\s*xiu|ca\s*do|ca\s*cuoc|no\s*hu|xoc\s*dia|lo\s*de)(?=$|\s|[?!.,:;])/;
 
+  const CONFUSABLE_MAP = {
+    '\u0430': 'a', '\u0435': 'e', '\u043e': 'o', '\u0440': 'p', '\u0441': 'c',
+    '\u0445': 'x', '\u0456': 'i', '\u04cf': 'l', '\u0455': 's', '\u0443': 'y',
+    '\u03b1': 'a', '\u03bf': 'o', '\u03b5': 'e', '\u03b9': 'i', '\u03c1': 'p',
+  };
+
   function normalizeHomoglyphs(label) {
-    return label
-      .toLowerCase()
+    let s = String(label || '').toLowerCase();
+    let mapped = '';
+    for (let i = 0; i < s.length; i += 1) {
+      const ch = s[i];
+      const code = ch.charCodeAt(0);
+      if (code >= 0xff01 && code <= 0xff5e) {
+        mapped += String.fromCharCode(code - 0xfee0);
+      } else if (CONFUSABLE_MAP[ch]) {
+        mapped += CONFUSABLE_MAP[ch];
+      } else {
+        mapped += ch;
+      }
+    }
+    return mapped
       .replace(/0/g, 'o')
       .replace(/1/g, 'i')
       .replace(/3/g, 'e')
@@ -608,11 +643,49 @@
     const signals = [];
     let score = 0;
 
+    const trimmedRaw = String(rawUrl || '').trim();
+    if (!trimmedRaw) {
+      return { score: 0, signals: [], hostname: '', trustedBrand: null, trustedUgc: false, isSearchEngine: false };
+    }
+    if (/^(?:javascript|vbscript):/i.test(trimmedRaw) || /^data:text\/html/i.test(trimmedRaw)) {
+      return {
+        score: 75,
+        signals: [{
+          id: 'dangerous_scheme',
+          severity: 'high',
+          title: 'Liên kết dùng giao thức thực thi mã nguy hiểm (javascript: / data:text/html)',
+        }],
+        hostname: trimmedRaw.split(':')[0].toLowerCase(),
+        trustedBrand: null,
+        trustedUgc: false,
+        isSearchEngine: false,
+      };
+    }
+
+    const unwrappedRaw = resolveTargetHref(trimmedRaw, '');
+    const rawHostMatch = unwrappedRaw.match(/^(?:https?:\/\/)?(?:[^/@\s]+@)?([^/?#\s:]+)/i);
+    const rawHostStr = (rawHostMatch && rawHostMatch[1]) || '';
+    const hasNonAsciiHost = /[^\x00-\x7f]/.test(rawHostStr);
+    const hasRawPunycode = /(?:^|\.)xn--/i.test(rawHostStr);
     let parsed;
     try {
-      const candidate = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+      const candidate = /^https?:\/\//i.test(unwrappedRaw) ? unwrappedRaw : 'https://' + unwrappedRaw;
       parsed = new URL(candidate);
     } catch {
+      if (hasRawPunycode || hasNonAsciiHost) {
+        return {
+          score: 58,
+          signals: [{
+            id: 'punycode',
+            severity: 'high',
+            title: 'Tên miền chứa ký tự Punycode (xn--) hoặc chữ cái đồng dạng giả mạo',
+          }],
+          hostname: rawHostStr.toLowerCase(),
+          trustedBrand: null,
+          trustedUgc: false,
+          isSearchEngine: false,
+        };
+      }
       return { score: 0, signals: [], hostname: '', trustedBrand: null, trustedUgc: false, isSearchEngine: false };
     }
 
@@ -683,12 +756,12 @@
       });
     }
 
-    if (hostname.includes('xn--')) {
-      score += 35;
+    if (hostname.includes('xn--') || hasNonAsciiHost) {
+      score += 58;
       signals.push({
         id: 'punycode',
         severity: 'high',
-        title: 'Tên miền chứa ký tự Punycode (xn--) có thể giả mạo chữ cái',
+        title: 'Tên miền chứa ký tự Punycode (xn--) hoặc chữ cái đồng dạng giả mạo',
       });
     }
 
@@ -731,7 +804,7 @@
     const isEduOrGovHost = /\.(edu|gov)\.vn$/i.test(hostname);
     const fullHostNormEarly = normalizeHomoglyphs(hostname);
     const hasGamblingSlug =
-      /(^|[./_-])(ca-?do|ca-?cuoc|nha-?cai|tai-?xiu|no-?hu|xoc-?dia|lo-?de|kubet|8xbet|jun88|hi88|new88|shbet|f8bet|789bet|fb88|fun88|w88|m88|vn88|1xbet|bet365|soccerbetstats|soccerbet|betstats|sportbet|footballbet|sunwin|go88|rikvip|hitclub|bet88|sbobet|188bet|vsbet|okvip|ae888|sv388|qh88|ku11|mu88|mb66|qq88|uu88|soc88|five88|uk88|ta88|da88|debet|sin88|red88|may88|lucky88|bong88|viva88|mibet|zbet|fabet|lode88|sodo66|casino|betting|sportsbook|gambling)([./_-]|$)/.test(decodedPath) ||
+      /(^|[./_-])(ca-?do|ca-?cuoc|nha-?cai|tai-?xiu|no-?hu|xoc-?dia|lo-?de|(?:kubet|8xbet|jun88|hi88|new88|shbet|f8bet|789bet|fb88|fun88|w88|m88|vn88|1xbet|bet365|sunwin|go88|rikvip|hitclub|bet88|sbobet|188bet|vsbet|okvip|ae888|sv388|qh88|ku11|mu88|mb66|qq88|uu88|soc88|five88|uk88|ta88|da88|debet|sin88|red88|may88|lucky88|bong88|viva88|mibet|zbet|fabet|lode88|sodo66)(?:\d{1,4}|vip|pro)?|soccerbetstats|soccerbet|betstats|sportbet|footballbet|casino|betting|sportsbook|gambling)([./_-]|$)/.test(decodedPath) ||
       /(cadobongda|cacuocbongda|cacuocthethao|soikeo|keonhacai|nhacaiuytin|taixiu|xocdia|nohu|gamebai|danhbai|lodeonline|cado\d+|cuoc\d+)/.test(decodedPath);
     const hasAdultSlug =
       /(^|[./_-])(vlxx|xvideos|xnxx|pornhub|xhamster|redtube|youporn|spankbang|javhd|javfull|javfree|missav|supjav|jable|avgle|phim-?sex|sex-?viet|web-?sex|clip-?sex|truyen-?sex|phim-?18|clip-?18|xem-?18|truyen-?18|anh-?18|phe-?18|sextop|heovl|phimheo|gaigu|checkerviet|thiendia|rphang|nhentai|hentaivn|hentai|stripchat|chaturbate|brazzers|onlyfans-?leak|phim-?nguoi-?lon|truyen-?nguoi-?lon|phim-?cap-?3|18-?plus|18-?cong|web-?doi-?truy|an-?pham-?doi-?truy|adult-?video)/.test(decodedPath) ||
@@ -803,13 +876,25 @@
     if (
       !isEduOrGovHost &&
       !hostname.endsWith('play.google.com') &&
-      /(vneid|dichvucong|thuedientu|baohiemxahoi|bocongan|vietcombank|bidv|mbbank).{0,25}\.apk$/i.test(decodedPath)
+      /(vneid|dichvucong|thuedientu|baohiemxahoi|bocongan|vietcombank|bidv|mbbank|etax|vssid|evn|tax).{0,25}\.(?:apk|xapk|apkm|exe|msi)$/i.test(decodedPath)
     ) {
-      score += 55;
+      score += 65;
       signals.push({
         id: 'fake_official_apk',
         severity: 'high',
-        title: 'Nghi vấn giả mạo ứng dụng chính thức để dụ tải tệp cài đặt .apk độc hại',
+        title: 'Nghi vấn giả mạo ứng dụng chính thức để dụ tải tệp cài đặt .apk/.exe độc hại',
+      });
+    } else if (
+      !isEduOrGovHost &&
+      !hostname.endsWith('play.google.com') &&
+      !hostname.endsWith('github.com') &&
+      /\.(?:apk|xapk|apkm|exe|msi|scr|bat|cmd|vbs|ps1|lnk)(?:$|[?#])/i.test(parsed.pathname || '')
+    ) {
+      score += 56;
+      signals.push({
+        id: 'untrusted_installer_url',
+        severity: 'high',
+        title: 'Liên kết trỏ trực tiếp tới tệp cài đặt (.apk / .exe) từ tên miền chưa kiểm chứng',
       });
     }
 
@@ -919,31 +1004,51 @@
     return null;
   }
 
-  /** Gỡ link chuyển hướng (Google /url?q=..., Facebook l.php?u=..., Cốc Cốc composer/goto) để soi đúng đích đến. */
+  /** Gỡ link chuyển hướng đa tầng (tối đa 3 lớp: Google /url?q=, Facebook l.php?u=, YouTube redirect, Cốc Cốc goto). */
   function resolveTargetHref(rawHref, contextText) {
-    try {
-      const u = new URL(rawHref);
-      const q = u.searchParams.get('q') || u.searchParams.get('url') || u.searchParams.get('u') || u.searchParams.get('redirect');
-      if (q && /^https?:\/\//i.test(q)) {
-        return q;
-      }
-      if ((u.hostname.endsWith('coccoc.com') && u.pathname.includes('/goto')) || (u.hostname.includes('google.') && (u.pathname === '/url' || u.pathname.includes('/goto')))) {
-        const ctxMatch = String(contextText || '').match(/https?:\/\/[^\s"'<>›]+/i);
-        if (ctxMatch) return ctxMatch[0];
-        const hostMatch = String(contextText || '').match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,10}))\b/i);
-        if (
-          hostMatch &&
-          VALID_TLDS.has(hostMatch[2].toLowerCase()) &&
-          !hostMatch[1].endsWith('coccoc.com') &&
-          !hostMatch[1].endsWith('google.com')
-        ) {
-          return `https://${hostMatch[1]}`;
+    let current = String(rawHref || '').trim();
+    for (let hop = 0; hop < 3; hop += 1) {
+      try {
+        const u = new URL(current);
+        const q =
+          u.searchParams.get('q') ||
+          u.searchParams.get('url') ||
+          u.searchParams.get('u') ||
+          u.searchParams.get('redirect') ||
+          u.searchParams.get('target');
+        if (q) {
+          const decoded = safeDecodeUrl(q).trim();
+          if (/^https?:\/\//i.test(decoded) && decoded !== current) {
+            current = decoded;
+            continue;
+          }
         }
+        if (
+          (u.hostname.endsWith('coccoc.com') && u.pathname.includes('/goto')) ||
+          (u.hostname.includes('google.') && (u.pathname === '/url' || u.pathname.includes('/goto')))
+        ) {
+          const ctxMatch = String(contextText || '').match(/https?:\/\/[^\s"'<>›]+/i);
+          if (ctxMatch && ctxMatch[0] !== current) {
+            current = ctxMatch[0];
+            continue;
+          }
+          const hostMatch = String(contextText || '').match(/\b([a-z0-9-]+(?:\.[a-z0-9-]+)*\.([a-z]{2,10}))\b/i);
+          if (
+            hostMatch &&
+            VALID_TLDS.has(hostMatch[2].toLowerCase()) &&
+            !hostMatch[1].endsWith('coccoc.com') &&
+            !hostMatch[1].endsWith('google.com')
+          ) {
+            current = `https://${hostMatch[1]}`;
+            continue;
+          }
+        }
+        break;
+      } catch {
+        break;
       }
-    } catch {
-      return rawHref;
     }
-    return rawHref;
+    return current;
   }
 
   /** Phân tích một thẻ <a> (dùng cho cả hover link và quét inline link ẩn / SEO bẩn trên trang). */
@@ -1229,7 +1334,13 @@
         id: 'fake_vneid_apk',
         weight: 58,
         title: 'Dấu hiệu giả mạo VNeID / cơ quan nhà nước dụ cài tệp APK hoặc app lạ',
-        regex: /(?:vneid|dinh danh muc 2|can cuoc|dich vu cong|thue dien tu|dien luc).{0,45}(?:link tai|tai apk|file apk|ngoai ch play|cap nhat qua link|cai app|app la)/,
+        regex: /(?:vneid|dinh danh muc 2|can cuoc|dich vu cong|thue dien tu|dien luc|bhxh|vssid|etax).{0,55}(?:link tai|tai apk|file apk|tep apk|\.apk|ngoai ch play|cap nhat qua link|cai app|app la)/,
+      },
+      {
+        id: 'fake_apk_text',
+        weight: 58,
+        title: 'Dấu hiệu dụ tải/cài tệp cài đặt (.apk / .exe) ngoài cửa hàng ứng dụng chính thức',
+        regex: /(?:(?:tai|cai|cai dat|file|tep|download|install).{0,32}\.(?:apk|xapk|apkm|exe|msi)\b|ngoai\s+ch\s*play|khong\s+ro\s+nguon\s+goc|outside\s+the\s+play\s+store)/,
       },
       {
         id: 'fake_police_scam',
@@ -1284,15 +1395,24 @@
       });
     }
 
-    // Tin tức công an triệt phá / khuyến cáo ngân hàng-cơ quan chức năng không báo nhầm
+    // Tin tức công an triệt phá / khuyến cáo / chuyển khoản gia đình-học đường hợp lệ không báo nhầm
     const hasCommercialPromo = COMMERCIAL_GAMBLING_PROMO_RE.test(folded);
-    const isLegalNewsContext = LEGAL_OR_NEWS_SAFE_RE.test(folded) && !hasCommercialPromo;
+    const hasDirectScamCallToAction =
+      /(?:truy cap link|bam link|dien thong tin|dien mat khau|chuyen tien|chuyen khoan|giu kin|im lang|dung he lo|tai file|cai file|xoa ho so|bi dieu tra dong pham|nop phi|gui otp|doc otp)/.test(folded);
+    const isLegalNewsContext = LEGAL_OR_NEWS_SAFE_RE.test(folded) && !hasCommercialPromo && !hasDirectScamCallToAction;
     const isBenignSecurityWarning = BENIGN_SECURITY_WARNING_RE.test(folded) && !hasCommercialPromo;
+    const isBenignFamilySchool =
+      BENIGN_FAMILY_SCHOOL_RE.test(folded) &&
+      !hasCommercialPromo &&
+      !matchedGroups.includes('isolation') &&
+      !matchedGroups.includes('gambling_illegal') &&
+      !matchedGroups.includes('adult_nsfw') &&
+      !matchedGroups.includes('harassment_threat') &&
+      !signals.some((s) => s.id === 'fake_vneid_apk' || s.id === 'fake_apk_text') &&
+      !/(?:otp|mat khau|password|cvv|cccd|http:\/\/|https:\/\/|\.apk|\.exe)/.test(folded);
     const isEnforcementNews =
-      matchedGroups.length === 1 &&
-      (matchedGroups[0] === 'gambling_illegal' ||
-        matchedGroups[0] === 'illegal_contraband' ||
-        matchedGroups[0] === 'illegal_black_credit') &&
+      matchedGroups.length >= 1 &&
+      matchedGroups.every((g) => g === 'gambling_illegal' || g === 'illegal_contraband' || g === 'illegal_black_credit' || g === 'impersonation') &&
       isLegalNewsContext;
     const isAdultEducationContext =
       matchedGroups.length === 1 &&
@@ -1304,13 +1424,15 @@
       (ADULT_SAFE_EDU_RE.test(folded) || isLegalNewsContext || isBenignSecurityWarning);
     const isBenignAdvisories =
       isBenignSecurityWarning &&
-      matchedGroups.every((g) => g === 'credential_or_money' || g === 'impersonation' || g === 'isolation');
-    if (isEnforcementNews || isAdultEducationContext || isSafeAwarenessContext || isBenignAdvisories) {
-      return { score: 0, matchedGroups: [], signals: [], aiLocal: null, aiSemantic: null };
+      matchedGroups.every((g) => g === 'credential_or_money' || g === 'impersonation' || g === 'isolation' || g === 'gambling_illegal');
+    if (isEnforcementNews || isAdultEducationContext || isSafeAwarenessContext || isBenignAdvisories || isBenignFamilySchool) {
+      return { score: 0, rulesScore: 0, aiScore: 0, matchedGroups: [], signals: [], aiLocal: null, aiSemantic: null, xaiTokens: [], isBenignContext: true };
     }
 
+    const rulesScore = score;
+    let aiScore = 0;
+
     // Siết ngưỡng AI đơn lẻ cho câu chat ngắn (< 10 từ hoặc < 45 ký tự) khi chưa khớp luật hành vi rõ ràng
-    // Cho phép AI BGE-M3 đánh giá câu ngắn khi có ít nhất 1 dấu hiệu từ vựng thuộc 10 nhóm hành vi / chửi thề (nhưng không tự gán nhãn text_ với nhóm nhẹ đơn lẻ)
     const hasShortSemanticEvidence =
       matchedGroups.length > 0 ||
       rawGroups.length > 0 ||
@@ -1320,38 +1442,9 @@
     const semWordCount = foldedClean ? foldedClean.split(' ').length : 0;
     const wordCount = folded ? folded.split(' ').length : 0;
     const allowAiOnly = matchedGroups.length > 0 || (wordCount >= 10 && folded.length >= 45);
-    const highSeverityGroups = new Set([
-      'isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat',
-      'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit',
-    ]);
-    const hasHighSeverityGroup = matchedGroups.some((g) => highSeverityGroups.has(g));
-    const clampWebNb = Boolean(opts.isWebPage && !opts.hasUrlRisk && !hasHighSeverityGroup && matchedGroups.length <= 1);
+    const aiLocal = null;
 
-    // Tích hợp AI cục bộ Naive Bayes nếu văn bản đủ dài (>= 8 ký tự), không tắt NB và không ở chế độ semanticOnly trên chat
-    let aiLocal = null;
-    const nb = !semanticOnly && !opts.disableNb && !isBenignSecurityWarning ? root.AntiScamNB : null;
-    if (nb && typeof nb.predict === 'function' && String(rawText || '').trim().length >= 8) {
-      aiLocal = nb.predict(rawText);
-      if (allowAiOnly && aiLocal.predicted !== 'safe' && aiLocal.riskProb >= 0.78) {
-        // Khi chưa có nhóm hành vi nào khớp rõ ràng, giữ điểm AI <= 22; trên trang web sạch chỉ khớp 1 nhóm nhẹ giữ <= 7 để không kích hoạt 54/100 nhầm
-        let aiPts = matchedGroups.length > 0 ? (aiLocal.riskProb >= 0.92 ? 32 : 18) : 22;
-        if (clampWebNb) {
-          aiPts = Math.min(aiPts, 7);
-        }
-        score += aiPts;
-        const labelVi =
-          aiLocal.predicted === 'gambling_illegal'
-            ? 'Cá độ / Vi phạm pháp luật'
-            : 'Lừa đảo / Thao túng tâm lý';
-        signals.push({
-          id: 'ai_naive_bayes',
-          severity: aiPts >= 18 && aiLocal.riskProb >= 0.9 ? 'high' : 'medium',
-          title: `AI cục bộ (Naive Bayes) dự đoán ${Math.round(aiLocal.riskProb * 100)}% thuộc nhóm ${labelVi}`,
-        });
-      }
-    }
-
-    // Tầng 1B: AI Ngữ nghĩa BGE-M3 rút gọn INT8 (dùng chính trên đoạn chat & kết hợp trên trang web)
+    // Tầng 1B (LCS2): AI Ngữ nghĩa BGE-M3 128D + Char/Word N-gram INT8 đồng bộ 3 nền tảng
     let aiSemantic = null;
     const sem = !opts.disableSemantic && !isBenignSecurityWarning ? root.AntiScamSemanticAi : null;
     let semInput = semCleanRaw;
@@ -1378,28 +1471,28 @@
         if (isLegalNewsContext && (pred.label === 'gambling_illegal' || pred.label === 'scam')) return 0;
         if (semanticOnly) {
           const isVeryShort = semWordCount <= 5 || foldedClean.length < 22;
-          // Chặn ảo giác câu ngắn (< 7 từ hoặc < 32 ký tự): bắt buộc có tối thiểu 1 dấu hiệu hành vi/chửi thề nền
           if ((semWordCount < 7 || foldedClean.length < 32) && !hasShortSemanticEvidence) return 0;
           const okTokens =
             pred.tokenHits >= 3 ||
-            (hasShortSemanticEvidence && pred.tokenHits >= 2 && pred.confidence >= 0.68 && rp >= 0.75);
+            (hasShortSemanticEvidence && pred.tokenHits >= 2 && pred.confidence >= 0.65 && rp >= 0.72);
           if (!okTokens || foldedClean.length < 5) return 0;
-          if (pred.confidence >= 0.85 && rp >= 0.9) return 62;
+          if (pred.confidence >= 0.84 && rp >= 0.88) return 62;
           if (
-            (!isVeryShort && pred.confidence >= 0.77 && rp >= 0.83) ||
-            (isVeryShort && pred.confidence >= 0.85 && rp >= 0.87) ||
-            (hasShortSemanticEvidence && pred.confidence >= 0.68 && rp >= 0.75) ||
-            (!isVeryShort && pred.confidence >= 0.60 && rp >= 0.78 && pred.tokenHits >= 12)
+            (!isVeryShort && pred.confidence >= 0.74 && rp >= 0.80) ||
+            (isVeryShort && pred.confidence >= 0.82 && rp >= 0.85) ||
+            (hasShortSemanticEvidence && pred.confidence >= 0.65 && rp >= 0.72) ||
+            (!isVeryShort && pred.confidence >= 0.58 && rp >= 0.75 && pred.tokenHits >= 12)
           ) {
             return 42;
           }
-          if (!isVeryShort && pred.confidence >= 0.65 && rp >= 0.78) return 22;
+          if (!isVeryShort && pred.confidence >= 0.60 && rp >= 0.74) return 22;
           return 0;
         }
         const minHits = matchedGroups.length > 0 ? 3 : 5;
         if (!allowAiOnly || pred.tokenHits < minHits) return 0;
-        if (pred.confidence >= 0.72 || (pred.confidence >= 0.64 && rp >= 0.8) || rp >= 0.92) return 36;
-        if ((matchedGroups.length > 0 && pred.confidence >= 0.57) || (matchedGroups.length === 0 && pred.tokenHits >= 15 && pred.confidence >= 0.5 && rp >= 0.65)) return 30;
+        if (pred.confidence >= 0.76 && rp >= 0.82) return 48;
+        if ((pred.confidence >= 0.52 && rp >= 0.58) || rp >= 0.66) return 34;
+        if (matchedGroups.length > 0 && rp >= 0.50) return 24;
         return 0;
       };
       aiSemantic = sem.predict(semInput);
@@ -1412,31 +1505,26 @@
           aiSemantic = lowerPred;
         }
       }
-      const riskProb = aiSemantic.riskProb != null ? aiSemantic.riskProb : Math.max(0, 1 - ((aiSemantic.probs && aiSemantic.probs.safe) || 0));
       const suppressLegal = isLegalNewsContext && (aiSemantic.label === 'gambling_illegal' || aiSemantic.label === 'scam');
-      if (semanticOnly) {
-        const semPts = computeSemPts(aiSemantic);
-        if (!suppressLegal && semPts > 0) {
-          score += semPts;
-          if (semPts >= 30) {
-            const semLabelVi =
-              aiSemantic.label === 'gambling_illegal'
-                ? 'Cá độ / Vi phạm pháp luật'
-                : 'Lừa đảo / Thao túng tâm lý';
-            const shownPct = Math.round(aiSemantic.confidence * 100);
-            signals.push({
-              id: 'ai_semantic',
-              severity: semPts >= 55 ? 'high' : 'medium',
-              title: `AI ngữ nghĩa (Tầng 1B · BGE-M3) dự đoán ${shownPct}% thuộc nhóm ${semLabelVi}`,
-            });
-          }
+      const highSevSet = new Set([
+        'isolation', 'gambling_illegal', 'adult_nsfw', 'harassment_threat',
+        'misinfo_fake_news', 'illegal_contraband', 'illegal_black_credit',
+      ]);
+      const clampCleanWebAi = Boolean(
+        opts.isWebPage &&
+        !opts.hasUrlRisk &&
+        !matchedGroups.some((g) => highSevSet.has(g)) &&
+        matchedGroups.length <= 1,
+      );
+      if (!suppressLegal) {
+        let semPts = computeSemPts(aiSemantic);
+        if (clampCleanWebAi && semPts > 0) {
+          semPts = Math.min(semPts, 7);
         }
-      } else {
-        const minHits = matchedGroups.length > 0 ? 3 : 5;
-        if (allowAiOnly && !suppressLegal && aiSemantic.tokenHits >= minHits) {
-          const semPts = computeSemPts(aiSemantic);
-          if (semPts > 0) {
-            score += semPts;
+        if (semPts > 0) {
+          aiScore = semPts;
+          score += semPts;
+          if (!semanticOnly || semPts >= 30) {
             const semLabelVi =
               aiSemantic.label === 'gambling_illegal'
                 ? 'Cá độ / Vi phạm pháp luật'
@@ -1444,20 +1532,8 @@
             const shownPct = Math.round(aiSemantic.confidence * 100);
             signals.push({
               id: 'ai_semantic',
-              severity: semPts >= 36 ? 'high' : 'medium',
-              title: `AI ngữ nghĩa (BGE-M3 cục bộ) dự đoán ${shownPct}% thuộc nhóm ${semLabelVi}`,
-            });
-          } else if (matchedGroups.length === 0 && aiLocal && aiLocal.predicted !== 'safe' && aiLocal.riskProb >= 0.94 && riskProb >= 0.5) {
-            // Cả Naive Bayes (>=94%) và AI Ngữ nghĩa (>=50% tổng xác suất rủi ro) cùng nghi ngờ câu lách từ khoá
-            score += 14;
-            const agreeLabelVi =
-              aiLocal.predicted === 'gambling_illegal'
-                ? 'Cá độ / Vi phạm pháp luật'
-                : 'Lừa đảo / Thao túng tâm lý';
-            signals.push({
-              id: 'ai_semantic',
-              severity: 'medium',
-              title: `Đồng thuận AI kép (Ngữ nghĩa ${Math.round(riskProb * 100)}% + NB) cảnh báo nhóm ${agreeLabelVi}`,
+              severity: semPts >= 42 ? 'high' : 'medium',
+              title: `AI ngữ nghĩa (Tầng 1B · LCS2 BGE-M3) dự đoán ${shownPct}% thuộc nhóm ${semLabelVi}`,
             });
           }
         }
@@ -1476,8 +1552,9 @@
       }
     }
     score += embeddedUrlMaxScore;
+    const xaiTokens = aiSemantic && Array.isArray(aiSemantic.topTokens) ? aiSemantic.topTokens : [];
 
-    return { score, matchedGroups, signals, aiLocal, aiSemantic };
+    return { score, rulesScore, aiScore, embeddedUrlScore: embeddedUrlMaxScore, matchedGroups, signals, aiLocal, aiSemantic, xaiTokens, isBenignContext: false };
   }
 
   const OFFICIAL_PAGE_CLAIM_RULES = [
@@ -1490,19 +1567,165 @@
     { name: 'MB Bank', official: 'mbbank.com.vn', pattern: /(ngan hang quan doi mb|app mbbank)/ },
   ];
 
+  const KILL_CHAIN_STAGE_LABELS = {
+    LURE_IMPERSONATION: 'Mạo danh / Dẫn dụ',
+    ISOLATION_SECRECY: 'Cô lập / Giữ bí mật',
+    URGENCY_FEAR: 'Thúc ép / Đe dọa',
+    MONEY_OTP_APK: 'Tiền / OTP / Tệp APK',
+    GAMBLING_FUNNEL: 'Kéo cá độ / Cờ bạc',
+    EXTERNAL_LINK: 'Đẩy liên kết lạ',
+  };
+
+  function extractKillChainStages(textResult, urlResult, rawText) {
+    const stages = new Set();
+    const groups = (textResult && textResult.matchedGroups) || [];
+    const sigs = [...((urlResult && urlResult.signals) || []), ...((textResult && textResult.signals) || [])];
+    const sigIds = new Set(sigs.map((s) => s.id));
+    if (groups.includes('impersonation') || sigIds.has('fake_police_scam') || sigIds.has('fake_shipper_transfer') || sigIds.has('official_site_impersonation')) {
+      stages.add('LURE_IMPERSONATION');
+    }
+    if (groups.includes('isolation') || sigIds.has('grooming_secrecy')) {
+      stages.add('ISOLATION_SECRECY');
+    }
+    if (groups.includes('urgency')) {
+      stages.add('URGENCY_FEAR');
+    }
+    if (
+      groups.includes('credential_or_money') ||
+      sigIds.has('fake_vneid_apk') ||
+      sigIds.has('fake_apk_text') ||
+      sigIds.has('fake_official_apk') ||
+      sigIds.has('untrusted_installer_url') ||
+      sigIds.has('fake_prize_transfer')
+    ) {
+      stages.add('MONEY_OTP_APK');
+    }
+    if (groups.includes('gambling_illegal') || sigIds.has('gambling_url') || sigIds.has('fake_deposit_bonus')) {
+      stages.add('GAMBLING_FUNNEL');
+    }
+    const hasEmbeddedUrl = /https?:\/\/[^\s"'<>]+/i.test(String(rawText || ''));
+    if (
+      ((urlResult && urlResult.score > 0) || (textResult && (textResult.embeddedUrlScore || 0) > 0) || (hasEmbeddedUrl && groups.length > 0)) &&
+      !(urlResult && urlResult.trustedBrand && !urlResult.trustedUgc)
+    ) {
+      stages.add('EXTERNAL_LINK');
+    }
+    return Array.from(stages);
+  }
+
+  function createKillChainTracker() {
+    const MAX_THREADS = 16;
+    const MAX_TURNS = 10;
+    const TTL_MS = 15 * 60 * 1000;
+    const threads = new Map();
+
+    function prune(nowMs) {
+      for (const [key, turns] of threads.entries()) {
+        const fresh = turns.filter((t) => nowMs - t.at <= TTL_MS);
+        if (fresh.length === 0) threads.delete(key);
+        else threads.set(key, fresh);
+      }
+      while (threads.size > MAX_THREADS) {
+        const oldestKey = threads.keys().next().value;
+        threads.delete(oldestKey);
+      }
+    }
+
+    function recordAndCompute(threadId, stages, baseScore, nowMs) {
+      const now = typeof nowMs === 'number' ? nowMs : Date.now();
+      prune(now);
+      if (!threadId || !Array.isArray(stages) || stages.length === 0) {
+        return { active: false, stages: [], stageLabels: [], turnCount: 0, escalationBonus: 0, summary: '' };
+      }
+      const key = String(threadId).slice(0, 128);
+      const existing = threads.get(key) || [];
+      existing.push({ at: now, stages, baseScore });
+      while (existing.length > MAX_TURNS) existing.shift();
+      threads.delete(key);
+      threads.set(key, existing);
+
+      const distinctStages = [];
+      let turnsWithStages = 0;
+      let weightedAgeSum = 0;
+      for (const turn of existing) {
+        if (turn.stages.length > 0) {
+          turnsWithStages += 1;
+          weightedAgeSum += Math.max(0, (now - turn.at) / 60000);
+          for (const st of turn.stages) {
+            if (!distinctStages.includes(st)) distinctStages.push(st);
+          }
+        }
+      }
+
+      if (turnsWithStages < 2 || distinctStages.length < 2) {
+        return {
+          active: false,
+          stages: distinctStages,
+          stageLabels: distinctStages.map((s) => KILL_CHAIN_STAGE_LABELS[s] || s),
+          turnCount: turnsWithStages,
+          escalationBonus: 0,
+          summary: '',
+        };
+      }
+
+      const stSet = new Set(distinctStages);
+      let rawBonus = 28;
+      if (stSet.has('ISOLATION_SECRECY') && (stSet.has('LURE_IMPERSONATION') || stSet.has('MONEY_OTP_APK') || stSet.has('URGENCY_FEAR'))) {
+        rawBonus = 42;
+      } else if (stSet.has('GAMBLING_FUNNEL') && (stSet.has('EXTERNAL_LINK') || stSet.has('MONEY_OTP_APK'))) {
+        rawBonus = 38;
+      } else if (stSet.has('LURE_IMPERSONATION') && (stSet.has('MONEY_OTP_APK') || stSet.has('EXTERNAL_LINK'))) {
+        rawBonus = 36;
+      }
+      if (distinctStages.length >= 3) rawBonus += 10;
+
+      const avgAgeMin = weightedAgeSum / Math.max(1, turnsWithStages);
+      const decay = Math.pow(0.5, avgAgeMin / 10);
+      const escalationBonus = Math.round(rawBonus * decay);
+      const stageLabels = distinctStages.map((s) => KILL_CHAIN_STAGE_LABELS[s] || s);
+
+      return {
+        active: escalationBonus >= 20,
+        stages: distinctStages,
+        stageLabels,
+        turnCount: turnsWithStages,
+        escalationBonus,
+        summary: `Chuỗi leo thang rủi ro (${turnsWithStages} lượt): ${stageLabels.join(' → ')}`,
+      };
+    }
+
+    function reset(threadId) {
+      if (threadId) threads.delete(String(threadId).slice(0, 128));
+      else threads.clear();
+    }
+
+    function getActiveThreadCount() {
+      prune(Date.now());
+      return threads.size;
+    }
+
+    return { recordAndCompute, reset, getActiveThreadCount };
+  }
+
+  const defaultKillChain = createKillChainTracker();
+
   function evaluate(input) {
+    const t0 = typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
     const urlStr = (input && input.url) || '';
     const textStr = (input && input.text) || '';
     const hasSensitiveForm = Boolean(input && input.hasSensitiveForm);
-    const disableNb = Boolean(input && input.disableNb);
     const disableSemantic = Boolean(input && input.disableSemantic);
     const semanticOnly = Boolean(input && input.semanticOnly);
+    const threadId = (input && input.threadId) || '';
+    const tracker = (input && input.killChainTracker) || defaultKillChain;
+    const nowMs = input && typeof input.nowMs === 'number' ? input.nowMs : Date.now();
 
     const urlResult = urlStr
       ? analyzeUrl(urlStr, { hasSensitiveForm })
       : { score: 0, signals: [], hostname: '', trustedBrand: null, trustedUgc: false, isSearchEngine: false };
 
     if (urlResult.trustedBrand && !urlResult.trustedUgc) {
+      const elapsed = Number(((typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()) - t0).toFixed(2));
       return {
         score: 0,
         level: 'safe',
@@ -1515,11 +1738,14 @@
         matchedGroups: [],
         aiLocal: null,
         aiSemantic: null,
+        xaiTokens: [],
+        killChain: null,
+        layerBreakdown: { rulesScore: 0, urlScore: 0, aiScore: 0, killChainScore: 0 },
+        latencyMs: elapsed,
       };
     }
 
     const textResult = analyzeText(textStr, {
-      disableNb,
       disableSemantic,
       semanticOnly,
       isWebPage: Boolean(urlStr && !urlResult.trustedUgc && !semanticOnly),
@@ -1566,6 +1792,24 @@
       }
     }
 
+    let killChain = null;
+    let killChainScore = 0;
+    if (threadId && !textResult.isBenignContext) {
+      const turnStages = extractKillChainStages(textResult, urlResult, textStr);
+      if (turnStages.length > 0) {
+        killChain = tracker.recordAndCompute(threadId, turnStages, totalScore, nowMs);
+        if (killChain.active && killChain.escalationBonus > 0) {
+          killChainScore = killChain.escalationBonus;
+          totalScore += killChainScore;
+          signals.push({
+            id: 'kill_chain_escalation',
+            severity: 'high',
+            title: killChain.summary,
+          });
+        }
+      }
+    }
+
     totalScore = Math.min(100, totalScore);
 
     let level = 'safe';
@@ -1588,11 +1832,11 @@
         levelLabel = 'Nguy hiểm cao — Tín dụng đen / Vay nặng lãi';
       } else if (textResult.matchedGroups.includes('misinfo_fake_news')) {
         levelLabel = 'Nguy hiểm cao — Tin giả / Bài viết thất thiệt';
-      } else if (hasSignal(['fake_official_gov', 'fake_official_apk', 'official_site_impersonation', 'lookalike_domain', 'userinfo_spoof'])) {
+      } else if (hasSignal(['dangerous_scheme', 'fake_official_gov', 'fake_official_apk', 'untrusted_installer_url', 'fake_vneid_apk', 'fake_apk_text', 'official_site_impersonation', 'lookalike_domain', 'userinfo_spoof', 'punycode'])) {
         levelLabel = 'Nguy hiểm cao — Giả mạo trang chính thức';
       } else if (textResult.matchedGroups.includes('gambling_illegal') || hasSignal(['gambling_url']) || semGambling) {
         levelLabel = 'Nguy hiểm cao — Cá độ / Vi phạm pháp luật';
-      } else if (textResult.matchedGroups.includes('isolation')) {
+      } else if (textResult.matchedGroups.includes('isolation') || hasSignal(['kill_chain_escalation'])) {
         levelLabel = 'Nguy hiểm cao — Cô lập / Thao túng tâm lý';
       } else {
         levelLabel = 'Nguy hiểm cao — Nghi lừa đảo';
@@ -1602,6 +1846,7 @@
       levelLabel = 'Cần cảnh giác — Có dấu hiệu bất thường';
     }
 
+    const elapsed = Number(((typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now()) - t0).toFixed(2));
     return {
       score: totalScore,
       level,
@@ -1614,7 +1859,24 @@
       matchedGroups: textResult.matchedGroups,
       aiLocal: textResult.aiLocal,
       aiSemantic: textResult.aiSemantic,
+      xaiTokens: textResult.xaiTokens || [],
+      killChain,
+      layerBreakdown: {
+        rulesScore: textResult.rulesScore || 0,
+        urlScore: urlResult.score + (textResult.embeddedUrlScore || 0),
+        aiScore: textResult.aiScore || 0,
+        killChainScore,
+      },
+      latencyMs: elapsed,
     };
+  }
+
+  function evaluateConversationTurn(threadId, input) {
+    return evaluate(Object.assign({}, input || {}, { threadId }));
+  }
+
+  function resetKillChain(threadId) {
+    defaultKillChain.reset(threadId);
   }
 
   /** Che số điện thoại / CCCD / số tài khoản 9–16 chữ số trước khi gửi ra API ngoài. */
@@ -1793,12 +2055,17 @@
     levenshtein,
     getRegistrableDomain,
     isSearchEngineUrl,
+    resolveTargetHref,
     analyzeUrl,
     checkMismatchedAnchor,
     analyzeLink,
     checkNavigationUrl,
     analyzeText,
     evaluate,
+    createKillChainTracker,
+    evaluateConversationTurn,
+    resetKillChain,
+    getActiveKillChainCount: () => defaultKillChain.getActiveThreadCount(),
     redactSensitive,
     buildLocalLlmMessages,
     analyzeWithGemini,

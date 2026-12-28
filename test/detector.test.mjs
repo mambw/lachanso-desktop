@@ -4,7 +4,6 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-require('../src/nb_model.js');
 const semanticAi = require('../src/semantic_ai.js');
 const detector = require('../src/detector.js');
 
@@ -1329,4 +1328,66 @@ test('TC-1.48: Chặn triệt để link và tên miền 18+ khi điều hướn
 
   const safeEdu = detector.checkNavigationUrl('https://vnexpress.net/giao-duc-gioi-tinh-cho-hoc-sinh-123456.html');
   assert.equal(safeEdu.block, false);
+});
+
+test('TC-2.0: Canonical 60-case parity_v2.json (single + Kill-Chain + XAI) & dump E:\\Temp\\parity_js.json', () => {
+  const spec = JSON.parse(fs.readFileSync(new URL('./parity_v2.json', import.meta.url), 'utf8'));
+  const dump = { single: {}, kill_chain: {} };
+
+  for (const c of spec.single_cases) {
+    const res = detector.evaluate({ url: c.url, text: c.text, semanticOnly: Boolean(c.semanticOnly) });
+    dump.single[c.id] = { score: res.score, level: res.level, xaiCount: (res.xaiTokens || []).length };
+    if (c.expectedLevel === 'medium_or_high') {
+      assert.ok(res.level === 'medium' || res.level === 'high', `${c.id}: expected medium/high, got ${res.level} (${res.score})`);
+    } else {
+      assert.equal(res.level, c.expectedLevel, `${c.id}: expected ${c.expectedLevel}, got ${res.level} (${res.score}) [${res.signals.map((s) => s.id).join(',')}]`);
+    }
+    if (typeof c.minScore === 'number') {
+      assert.ok(res.score >= c.minScore, `${c.id}: expected score >= ${c.minScore}, got ${res.score}`);
+    }
+    if (typeof c.maxScore === 'number') {
+      assert.ok(res.score <= c.maxScore, `${c.id}: expected score <= ${c.maxScore}, got ${res.score}`);
+    }
+  }
+
+  for (const seq of spec.kill_chain_sequences) {
+    const tracker = detector.createKillChainTracker();
+    let lastRes = null;
+    const baseTime = 1700000000000;
+    for (let i = 0; i < seq.turns.length; i += 1) {
+      lastRes = detector.evaluate({
+        text: seq.turns[i],
+        threadId: seq.threadId,
+        killChainTracker: tracker,
+        nowMs: baseTime + i * 20000,
+      });
+    }
+    const kcActive = Boolean(lastRes.killChain && lastRes.killChain.active);
+    const kcStages = lastRes.killChain ? lastRes.killChain.stages.length : 0;
+    dump.kill_chain[seq.id] = { score: lastRes.score, level: lastRes.level, active: kcActive, stages: kcStages };
+    assert.equal(kcActive, seq.expectedActive, `${seq.id}: expected active=${seq.expectedActive}, got ${kcActive} (score=${lastRes.score})`);
+    assert.equal(lastRes.level, seq.expectedFinalLevel, `${seq.id}: expected level=${seq.expectedFinalLevel}, got ${lastRes.level} (${lastRes.score})`);
+    if (typeof seq.minFinalScore === 'number') {
+      assert.ok(lastRes.score >= seq.minFinalScore, `${seq.id}: expected final score >= ${seq.minFinalScore}, got ${lastRes.score}`);
+    }
+    if (typeof seq.maxFinalScore === 'number') {
+      assert.ok(lastRes.score <= seq.maxFinalScore, `${seq.id}: expected final score <= ${seq.maxFinalScore}, got ${lastRes.score}`);
+    }
+    if (seq.minStages > 0) {
+      assert.ok(kcStages >= seq.minStages, `${seq.id}: expected >= ${seq.minStages} stages, got ${kcStages}`);
+    }
+  }
+
+  // Verify XAI returns non-empty trigger tokens on high-risk AI detections
+  const xaiCheck = detector.evaluate({
+    text: 'URGENT: Your Vietcombank account is suspended. Verify immediately at http://vietcombank-verify.xyz and enter your OTP.',
+  });
+  assert.ok(Array.isArray(xaiCheck.xaiTokens) && xaiCheck.xaiTokens.length > 0, 'Expected non-empty XAI tokens');
+  assert.ok(xaiCheck.layerBreakdown && typeof xaiCheck.layerBreakdown.aiScore === 'number');
+
+  try {
+    fs.writeFileSync('E:\\Temp\\parity_js.json', JSON.stringify(dump, null, 2), 'utf8');
+  } catch {
+    // ignore if temp dir unavailable
+  }
 });

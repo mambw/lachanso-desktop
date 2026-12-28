@@ -86,6 +86,30 @@
       explain:
         'Tin nhắn chỉ nhắc khoản thu quen thuộc trong nhóm lớp, không có yếu tố mạo danh cơ quan, cô lập hay đòi OTP/link lạ.',
     },
+    {
+      id: 'c5',
+      title: 'Tình huống 5: Tệp VNeID .apk ngoài CH Play',
+      scenario:
+        'Một người xưng cán bộ phường gửi link "https://vneid-capnhat.xyz/VNeID_v2.apk" và giục cài ngay để xác minh định danh mức 2 kẻo bị khóa căn cước.',
+      options: [
+        { label: 'Tải tệp .apk và cấp quyền Trợ năng để cập nhật cho kịp', safe: false },
+        { label: 'Từ chối ngay — VNeID chỉ tải từ CH Play / App Store, tệp .apk lạ có thể chiếm quyền điện thoại', safe: true },
+      ],
+      explain:
+        'Cài tệp .apk ngoài cửa hàng chính thức là chiêu phát tán mã độc đọc trộm SMS/OTP và điều khiển máy từ xa phổ biến nhất hiện nay.',
+    },
+    {
+      id: 'c6',
+      title: 'Tình huống 6: Email tiếng Anh khóa tài khoản gấp',
+      scenario:
+        'Bạn nhận email: "URGENT: Your bank account is suspended. Verify immediately within 15 minutes at http://vietcombank-verify.top and send your 6-digit OTP."',
+      options: [
+        { label: 'Bấm link xác minh vì email viết bằng tiếng Anh rất chuyên nghiệp', safe: false },
+        { label: 'Bỏ qua và xóa — tên miền .top không phải vietcombank.com.vn và đòi OTP gấp là lừa đảo song ngữ', safe: true },
+      ],
+      explain:
+        'Kẻ gian ngày càng dùng tiếng Anh để qua mặt bộ lọc từ khóa tiếng Việt. Luôn kiểm tra tên miền gốc và tuyệt đối không gửi OTP.',
+    },
   ];
 
   function pickVietnameseVoice(voices) {
@@ -212,7 +236,67 @@
       .replace(/"/g, '&quot;');
   }
 
-  /** Render thẻ kết quả chuẩn shadcn/Refactoring UI (thanh đo mức độ 0-100 + danh sách tín hiệu). */
+  /** Render dải 3 tầng điểm + XAI token chips + Kill-Chain stepper (dùng chung Popup, PWA, Windows). */
+  function renderV2InsightsHtml(res) {
+    if (!res) return '';
+    const lb = res.layerBreakdown || res.layer_breakdown || null;
+    const xai = res.xaiTokens || res.xai_tokens || (res.aiSemantic && res.aiSemantic.topTokens) || [];
+    const kc = res.killChain || res.kill_chain || null;
+    const lat = res.latencyMs != null ? res.latencyMs : res.latency_ms;
+    let html = '';
+
+    if (lb || lat != null) {
+      const urlS = lb ? Number(lb.urlScore ?? lb.url_score ?? 0) : 0;
+      const ruleS = lb ? Number(lb.ruleScore ?? lb.rule_score ?? 0) : 0;
+      const semS = lb ? Number(lb.semanticScore ?? lb.semantic_score ?? 0) : 0;
+      const kcS = lb ? Number(lb.killChainBonus ?? lb.kill_chain_bonus ?? 0) : 0;
+      const cls = (v) => (v >= 45 ? 'is-hot' : v >= 20 ? 'is-warm' : '');
+      html += '<div class="layer-strip" aria-label="Phân rã điểm 3 tầng">';
+      if (lb) {
+        html += `<span class="layer-pill ${cls(urlS)}">URL +${urlS}</span>`;
+        html += `<span class="layer-pill ${cls(ruleS)}">Luật +${ruleS}</span>`;
+        html += `<span class="layer-pill ${cls(semS)}">AI 1B +${semS}</span>`;
+        if (kcS > 0) html += `<span class="layer-pill is-hot">Chuỗi +${kcS}</span>`;
+      }
+      if (lat != null && Number.isFinite(Number(lat))) {
+        html += `<span class="layer-pill layer-pill--latency">${Number(lat).toFixed(2)} ms</span>`;
+      }
+      html += '</div>';
+    }
+
+    if (Array.isArray(xai) && xai.length > 0) {
+      const chips = xai
+        .slice(0, 4)
+        .map((t) => {
+          const pct = Math.round(Number(t.score || 0) * 100);
+          return `<span class="xai-chip"><span>${escapeHtml(t.token)}</span><span class="xai-chip__w">${pct}%</span></span>`;
+        })
+        .join('');
+      html += `<div class="xai-section"><span class="xai-label">Từ khóa AI ngữ nghĩa chú ý (XAI)</span><div class="xai-chips">${chips}</div></div>`;
+    }
+
+    const kcStages = kc && (kc.stageLabels || kc.stage_labels || kc.stages);
+    const kcBonus = kc ? Number(kc.escalationBonus ?? kc.escalation_bonus ?? 0) : 0;
+    if (kc && Array.isArray(kcStages) && kcStages.length > 0 && (kc.active || kcBonus >= 20 || kcStages.length >= 2)) {
+      const stageMap = {
+        LURE_IMPERSONATION: 'Mạo danh',
+        ISOLATION_SECRECY: 'Cô lập',
+        URGENCY_FEAR: 'Thúc ép',
+        MONEY_OTP_APK: 'Tiền/OTP/APK',
+        GAMBLING_FUNNEL: 'Cá độ',
+        EXTERNAL_LINK: 'Link lạ',
+      };
+      const stepsHtml = kcStages
+        .map((s) => `<span class="kc-step">${escapeHtml(stageMap[s] || s)}</span>`)
+        .join('<span class="kc-arrow">→</span>');
+      const bonusTxt = kcBonus > 0 ? `+${kcBonus} điểm` : `${kc.turnCount || kc.turn_count || kcStages.length} lượt`;
+      html += `<div class="kc-stepper"><div class="kc-stepper__head"><span>Chuỗi thao túng đa lượt (Kill-Chain)</span><span>${escapeHtml(bonusTxt)}</span></div><div class="kc-steps">${stepsHtml}</div></div>`;
+    }
+
+    return html;
+  }
+
+  /** Render thẻ kết quả chuẩn shadcn/Refactoring UI (thanh đo mức độ 0-100 + 3 tầng + XAI + Kill-Chain). */
   function renderScoreCard(box, res, emptyCopy) {
     if (!box || !res) return;
     const score = Math.max(0, Math.min(100, Number(res.score) || 0));
@@ -232,6 +316,7 @@
       <div class="score-meter" aria-hidden="true">
         <div class="score-meter__fill" style="width:${Math.max(4, score)}%"></div>
       </div>
+      ${renderV2InsightsHtml(res)}
       ${
         sigHtml
           ? `<ul class="signal-list">${sigHtml}</ul>`
@@ -240,7 +325,7 @@
     `;
   }
 
-  const api = { ICONS, CHALLENGES, speakVietnamese, readImageAndQr, escapeHtml, renderScoreCard };
+  const api = { ICONS, CHALLENGES, speakVietnamese, readImageAndQr, escapeHtml, renderV2InsightsHtml, renderScoreCard };
   root.AntiScamSharedUi = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

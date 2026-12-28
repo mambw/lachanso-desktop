@@ -12,7 +12,7 @@
     globalThis.AntiScamSemanticAi.init('../src/').then(() => {
       const sub = document.querySelector('.mobile-header__sub');
       if (sub && globalThis.AntiScamSemanticAi.isReady()) {
-        sub.textContent = 'Xử lý tại thiết bị · BGE-M3 + Naive Bayes';
+        sub.textContent = 'AI Ngữ nghĩa LCS2 · 2,50 MiB · 100% Offline';
       }
     }).catch(() => {});
   }
@@ -125,8 +125,22 @@
       return;
     }
     const isUrl = /^https?:\/\/\S+$/i.test(val);
-    showBox(detector.evaluate({ url: isUrl ? val : '', text: val }));
+    const kcOn = Boolean(document.getElementById('m-chk-kc') && document.getElementById('m-chk-kc').checked);
+    showBox(detector.evaluate({ url: isUrl ? val : '', text: val, threadId: kcOn ? 'pwa-tester' : '' }));
   });
+
+  const mResetKc = document.getElementById('m-btn-reset-kc');
+  if (mResetKc) {
+    mResetKc.addEventListener('click', () => {
+      if (typeof detector.resetKillChain === 'function') detector.resetKillChain('pwa-tester');
+      const box = document.getElementById('m-result');
+      if (box) {
+        box.hidden = false;
+        box.dataset.level = 'safe';
+        box.innerHTML = '<p class="muted" style="margin:0;">Đã đặt lại bộ nhớ chuỗi hội thoại (Kill-Chain).</p>';
+      }
+    });
+  }
 
   document.getElementById('m-btn-gemini').addEventListener('click', async (e) => {
     const btn = e.currentTarget;
